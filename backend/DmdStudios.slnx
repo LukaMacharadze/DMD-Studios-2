@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="DmdStudios.Api/DmdStudios.Api.csproj" />
+  <Project Path="DmdStudios.Application/DmdStudios.Application.csproj" />
+  <Project Path="DmdStudios.Core/DmdStudios.Core.csproj" />
+  <Project Path="DmdStudios.Infrastructure/DmdStudios.Infrastructure.csproj" />
+  <Project Path="DmdStudios.Tests/DmdStudios.Tests.csproj" />
+</Solution>

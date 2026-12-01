@@ -19,6 +19,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Controllers and Swagger
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
@@ -46,7 +47,8 @@ builder.Services.AddSwaggerGen(options =>
             [new OpenApiSecuritySchemeReference(
                 "Bearer", document)] = new List<string>()
         });
-        options.OperationFilter<AuthorizeOperationFilter>();
+
+    options.OperationFilter<AuthorizeOperationFilter>();
 });
 
 builder.Services.AddApplication();
@@ -244,12 +246,24 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 // CORS
+var allowedOrigins = new List<string>
+{
+    "http://localhost:4200"
+};
+
+var frontendUrl = builder.Configuration["Frontend:Url"];
+
+if (!string.IsNullOrWhiteSpace(frontendUrl))
+{
+    allowedOrigins.Add(frontendUrl.Trim().TrimEnd('/'));
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendPolicy", policy =>
     {
         policy
-            .WithOrigins("http://localhost:4200")
+            .WithOrigins(allowedOrigins.ToArray())
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -265,24 +279,27 @@ if (app.Environment.IsDevelopment())
     await DatabaseSeeder.SeedAsync(app.Services);
 }
 
-// Swagger documentation
+// HTTPS redirection
+// In production, HTTPS is handled by the hosting platform.
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint(
-            "/swagger/v1/swagger.json",
-            "DMD Studios API v1");
-
-        options.DocumentTitle = "DMD Studios API Documentation";
-        options.RoutePrefix = "swagger";
-    });
+    app.UseHttpsRedirection();
 }
 
+// Swagger documentation
+app.UseSwagger();
+
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint(
+        "/swagger/v1/swagger.json",
+        "DMD Studios API v1");
+
+    options.DocumentTitle = "DMD Studios API Documentation";
+    options.RoutePrefix = "swagger";
+});
+
 // Middleware
-app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseCors("FrontendPolicy");

@@ -1,0 +1,1051 @@
+<section class="product-details-page">
+
+  <div class="container">
+
+    <!-- Loading State -->
+
+    @if (isLoading()) {
+
+      <div class="product-loading">
+
+        <div class="gallery-skeleton"></div>
+
+        <div class="information-skeleton">
+          <div class="skeleton-label"></div>
+          <div class="skeleton-title"></div>
+          <div class="skeleton-price"></div>
+          <div class="skeleton-description"></div>
+          <div class="skeleton-description"></div>
+          <div class="skeleton-button"></div>
+        </div>
+
+      </div>
+
+    } @else if (isNotFound()) {
+
+      <!-- Not Found State -->
+
+      <div class="product-state">
+
+        <div class="state-icon">
+          <lucide-icon
+            [img]="SearchXIcon"
+            [size]="36"
+            [strokeWidth]="1.4"
+          ></lucide-icon>
+        </div>
+
+        <span class="section-label">
+          THE DMD COLLECTION
+        </span>
+
+        <h1>Product not found</h1>
+
+        <p>
+          This product may no longer be available.
+          Explore our collection to discover something new.
+        </p>
+
+        <a routerLink="/catalog" class="state-button">
+
+          <lucide-icon
+            [img]="ArrowLeftIcon"
+            [size]="18"
+          ></lucide-icon>
+
+          Back to shop
+
+        </a>
+
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <!-- Error State -->
+
+      <div class="product-state">
+
+        <div class="state-icon">
+          <lucide-icon
+            [img]="PackageIcon"
+            [size]="36"
+            [strokeWidth]="1.4"
+          ></lucide-icon>
+        </div>
+
+        <h1>Something went wrong</h1>
+
+        <p>{{ errorMessage() }}</p>
+
+        <a routerLink="/catalog" class="state-button">
+          Back to shop
+        </a>
+
+      </div>
+
+    } @else if (product(); as item) {
+
+      <!-- Breadcrumbs -->
+
+      <nav class="product-breadcrumbs" aria-label="Breadcrumb">
+
+        <a routerLink="/">Home</a>
+
+        <lucide-icon
+          [img]="ChevronRightIcon"
+          [size]="13"
+        ></lucide-icon>
+
+        <a routerLink="/catalog">Shop</a>
+
+        <lucide-icon
+          [img]="ChevronRightIcon"
+          [size]="13"
+        ></lucide-icon>
+
+        <a
+          routerLink="/catalog"
+          [queryParams]="{ categoryId: item.categoryId }"
+        >
+          {{ item.categoryName }}
+        </a>
+
+        <lucide-icon
+          [img]="ChevronRightIcon"
+          [size]="13"
+        ></lucide-icon>
+
+        <span aria-current="page">
+          {{ item.name }}
+        </span>
+
+      </nav>
+
+      <!-- Main Product Layout -->
+
+      <div class="product-details-layout">
+
+        <!-- Product Gallery -->
+
+        <div class="product-gallery">
+
+          <!-- Main Product Image -->
+
+          <div class="main-image-wrapper">
+
+            <img
+              [src]="mainImage()"
+              [alt]="mainImageAlt()"
+              class="main-product-image"
+              fetchpriority="high"
+              (error)="handleImageError($event)"
+            />
+
+            <!-- Product Badges -->
+
+            <div class="gallery-badges">
+
+              @if (item.hasDiscount) {
+
+                <span class="gallery-badge sale-badge">
+                  -{{ item.discountPercentage | number:'1.0-2' }}%
+                </span>
+
+              } @else if (item.isFeatured) {
+
+                <span class="gallery-badge featured-badge">
+                  DMD Selection
+                </span>
+
+              }
+
+            </div>
+
+            <!-- Gallery Navigation -->
+
+            @if (hasMultipleImages()) {
+
+              <button
+                type="button"
+                class="gallery-navigation gallery-previous"
+                aria-label="Previous product image"
+                (click)="previousImage()"
+              >
+
+                <lucide-icon
+                  [img]="ChevronLeftIcon"
+                  [size]="24"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+              </button>
+
+              <button
+                type="button"
+                class="gallery-navigation gallery-next"
+                aria-label="Next product image"
+                (click)="nextImage()"
+              >
+
+                <lucide-icon
+                  [img]="ChevronRightIcon"
+                  [size]="24"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+              </button>
+
+              <div
+                class="gallery-counter"
+                aria-live="polite"
+              >
+                {{ currentImageNumber() }} / {{ imageCount() }}
+              </div>
+
+            }
+
+            <span class="gallery-image-label">
+              THE DMD COLLECTION
+            </span>
+
+          </div>
+
+          <!-- Gallery Thumbnails -->
+
+          @if (hasMultipleImages()) {
+
+            <div
+              class="gallery-thumbnails"
+              role="group"
+              aria-label="Product images"
+            >
+
+              @for (
+                image of galleryImages();
+                track image.id;
+                let index = $index
+              ) {
+
+                <button
+                  type="button"
+                  class="gallery-thumbnail"
+                  [class.is-selected]="isImageSelected(index)"
+                  [attr.aria-pressed]="isImageSelected(index)"
+                  [attr.aria-label]="'View product image ' + (index + 1)"
+                  (click)="selectImage(index)"
+                >
+
+                  <img
+                    [src]="getThumbnailImage(image)"
+                    [alt]="image.altText"
+                    loading="lazy"
+                    (error)="handleImageError($event)"
+                  />
+
+                </button>
+
+              }
+
+            </div>
+
+          }
+
+          <!-- Gallery Caption -->
+
+          <div class="gallery-caption">
+
+            <span>Designed for everyday living.</span>
+
+            <span>{{ item.sku }}</span>
+
+          </div>
+
+        </div>
+
+        <!-- Product Information -->
+
+        <div class="product-information">
+
+          <div class="product-eyebrow">
+
+            @if (item.brandName) {
+
+              <span>{{ item.brandName }}</span>
+
+              <span class="eyebrow-separator"></span>
+
+            }
+
+            <span>{{ item.categoryName }}</span>
+
+          </div>
+
+          <h1 class="product-title">
+            {{ item.name }}
+          </h1>
+
+          <!-- Product Pricing -->
+
+          <div class="product-pricing">
+
+            @if (item.hasDiscount) {
+
+              <span class="current-price discounted-price">
+                {{ item.finalPrice | number:'1.2-2' }} ₾
+              </span>
+
+              <span class="original-price">
+                {{ item.price | number:'1.2-2' }} ₾
+              </span>
+
+              <span class="discount-label">
+                Save {{ item.discountAmount | number:'1.2-2' }} ₾
+              </span>
+
+            } @else {
+
+              <span class="current-price">
+                {{ item.price | number:'1.2-2' }} ₾
+              </span>
+
+            }
+
+          </div>
+
+          <div class="product-divider"></div>
+
+          <!-- Description -->
+
+          <div class="product-description">
+
+            <p>{{ item.description }}</p>
+
+          </div>
+
+          <!-- Color -->
+
+          @if (item.colorName) {
+
+            <div class="product-option">
+
+              <div class="option-heading">
+
+                <span class="option-label">Color</span>
+
+                <span class="option-value">
+                  {{ item.colorName }}
+                </span>
+
+              </div>
+
+              @if (item.hexCode) {
+
+                <div class="product-color-swatch">
+
+                  <span
+                    [style.background-color]="item.hexCode"
+                    [attr.title]="item.colorName"
+                    [attr.aria-label]="item.colorName"
+                    role="img"
+                  ></span>
+
+                </div>
+
+              }
+
+            </div>
+
+          }
+
+          <!-- Material -->
+
+          @if (item.materialName) {
+
+            <div class="product-option">
+
+              <div class="option-heading">
+
+                <span class="option-label">Material</span>
+
+                <span class="option-value">
+                  {{ item.materialName }}
+                </span>
+
+              </div>
+
+            </div>
+
+          }
+
+          <div class="product-divider"></div>
+
+          <!-- Product Availability -->
+
+          <div
+            class="product-availability"
+            [class.is-in-stock]="availabilityStatus() === 'in-stock'"
+            [class.is-low-stock]="availabilityStatus() === 'low-stock'"
+            [class.is-out-of-stock]="availabilityStatus() === 'out-of-stock'"
+            [class.is-loading]="availabilityStatus() === 'loading'"
+            [class.is-error]="availabilityStatus() === 'error'"
+            role="status"
+            aria-live="polite"
+            [attr.aria-busy]="isAvailabilityLoading()"
+          >
+
+            <div class="availability-icon">
+
+              @switch (availabilityStatus()) {
+
+                @case ('in-stock') {
+
+                  <lucide-icon
+                    [img]="CheckCircleIcon"
+                    [size]="22"
+                    [strokeWidth]="1.5"
+                  ></lucide-icon>
+
+                }
+
+                @case ('low-stock') {
+
+                  <lucide-icon
+                    [img]="AlertCircleIcon"
+                    [size]="22"
+                    [strokeWidth]="1.5"
+                  ></lucide-icon>
+
+                }
+
+                @case ('out-of-stock') {
+
+                  <lucide-icon
+                    [img]="XCircleIcon"
+                    [size]="22"
+                    [strokeWidth]="1.5"
+                  ></lucide-icon>
+
+                }
+
+                @case ('loading') {
+
+                  <lucide-icon
+                    [img]="RefreshIcon"
+                    [size]="22"
+                    [strokeWidth]="1.5"
+                    class="availability-spinner"
+                  ></lucide-icon>
+
+                }
+
+                @case ('error') {
+
+                  <lucide-icon
+                    [img]="AlertCircleIcon"
+                    [size]="22"
+                    [strokeWidth]="1.5"
+                  ></lucide-icon>
+
+                }
+
+                @default {
+
+                  <lucide-icon
+                    [img]="PackageIcon"
+                    [size]="22"
+                    [strokeWidth]="1.5"
+                  ></lucide-icon>
+
+                }
+
+              }
+
+            </div>
+
+            <div class="availability-content">
+
+              <strong class="availability-title">
+                {{ availabilityTitle() }}
+              </strong>
+
+              @if (availabilityDescription()) {
+
+                <span class="availability-description">
+                  {{ availabilityDescription() }}
+                </span>
+
+              }
+
+            </div>
+
+          </div>
+
+          <!-- Purchase Controls -->
+
+          <div class="purchase-controls">
+
+            <!-- Quantity Selector -->
+
+            <div
+              class="quantity-selector"
+              [class.is-disabled]="!canPurchase() || isAddingToCart()"
+              role="group"
+              aria-label="Product quantity"
+            >
+
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                [disabled]="!canDecreaseQuantity() || isAddingToCart()"
+                (click)="decreaseQuantity()"
+              >
+
+                <lucide-icon
+                  [img]="MinusIcon"
+                  [size]="17"
+                ></lucide-icon>
+
+              </button>
+
+              <span
+                class="quantity-value"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                {{ isOutOfStock() ? 0 : quantity() }}
+              </span>
+
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                [disabled]="!canIncreaseQuantity() || isAddingToCart()"
+                (click)="increaseQuantity()"
+              >
+
+                <lucide-icon
+                  [img]="PlusIcon"
+                  [size]="17"
+                ></lucide-icon>
+
+              </button>
+
+            </div>
+
+            <!-- Add to Cart -->
+
+            <button
+              type="button"
+              class="add-to-cart-button"
+              [class.is-unavailable]="!canPurchase()"
+              [disabled]="!canPurchase() || isAddingToCart() || isCartBusy()"
+              [attr.aria-busy]="isAddingToCart()"
+              (click)="addToCart()"
+            >
+
+              <lucide-icon
+                [img]="isAddingToCart() ? RefreshIcon : ShoppingBagIcon"
+                [size]="20"
+                [strokeWidth]="1.5"
+                [class.availability-spinner]="isAddingToCart()"
+              ></lucide-icon>
+
+              @if (isAddingToCart()) {
+
+                <span>Adding to cart...</span>
+
+              } @else if (isAvailabilityLoading()) {
+
+                <span>Checking stock...</span>
+
+              } @else if (isOutOfStock()) {
+
+                <span>Out of stock</span>
+
+              } @else if (availabilityError()) {
+
+                <span>Unavailable</span>
+
+              } @else {
+
+                <span>Add to cart</span>
+
+              }
+
+            </button>
+
+            <!-- Wishlist -->
+
+            <button
+              type="button"
+              class="product-wishlist-button"
+              [class.is-active]="isWishlisted()"
+              [disabled]="isWishlistBusy()"
+              [attr.aria-busy]="isWishlistBusy()"
+              [attr.aria-pressed]="isWishlisted()"
+              [attr.aria-label]="
+                isWishlisted()
+                  ? 'Remove from wishlist'
+                  : 'Add to wishlist'
+              "
+              [title]="
+                isWishlisted()
+                  ? 'Remove from wishlist'
+                  : 'Add to wishlist'
+              "
+              (click)="toggleWishlist()"
+            >
+
+              <lucide-icon
+                [img]="HeartIcon"
+                [size]="23"
+                [strokeWidth]="1.5"
+                [class.heart-filled]="isWishlisted()"
+              ></lucide-icon>
+
+            </button>
+
+          </div>
+
+          <!-- Cart Success Message -->
+
+          @if (cartSuccessMessage()) {
+
+            <div
+              class="cart-feedback cart-feedback-success"
+              role="status"
+            >
+
+              <lucide-icon
+                [img]="CheckCircleIcon"
+                [size]="22"
+                [strokeWidth]="1.5"
+              ></lucide-icon>
+
+              <div class="cart-feedback-content">
+
+                <strong>
+                  {{ cartSuccessMessage() }}
+                </strong>
+
+                <a routerLink="/cart">
+                  View shopping cart
+                </a>
+
+              </div>
+
+            </div>
+
+          }
+
+          <!-- Cart Error Message -->
+
+          @if (cartErrorMessage()) {
+
+            <div
+              class="cart-feedback cart-feedback-error"
+              role="alert"
+            >
+
+              <lucide-icon
+                [img]="AlertCircleIcon"
+                [size]="22"
+                [strokeWidth]="1.5"
+              ></lucide-icon>
+
+              <div class="cart-feedback-content">
+
+                <strong>
+                  {{ cartErrorMessage() }}
+                </strong>
+
+              </div>
+
+            </div>
+
+          }
+
+          <!-- Wishlist Error Message -->
+
+          @if (wishlistErrorMessage()) {
+
+            <div
+              class="cart-feedback cart-feedback-error"
+              role="alert"
+            >
+
+              <lucide-icon
+                [img]="AlertCircleIcon"
+                [size]="22"
+                [strokeWidth]="1.5"
+              ></lucide-icon>
+
+              <div class="cart-feedback-content">
+
+                <strong>
+                  {{ wishlistErrorMessage() }}
+                </strong>
+
+              </div>
+
+            </div>
+
+          }
+
+          <!-- Stock Quantity Information -->
+
+          @if (canPurchase()) {
+
+            <div class="stock-quantity-information">
+
+              <span>
+                {{ availableQuantity() }}
+                {{ availableQuantity() === 1 ? 'item' : 'items' }}
+                available
+              </span>
+
+              @if (quantity() === availableQuantity()) {
+
+                <span class="stock-limit-message">
+                  Maximum available quantity selected
+                </span>
+
+              }
+
+            </div>
+
+          }
+
+          <!-- Shopping Benefits -->
+
+          <div class="product-benefits">
+
+            <div class="product-benefit">
+
+              <lucide-icon
+                [img]="TruckIcon"
+                [size]="22"
+                [strokeWidth]="1.4"
+              ></lucide-icon>
+
+              <div>
+                <strong>Nationwide delivery</strong>
+                <span>Delivery across Georgia</span>
+              </div>
+
+            </div>
+
+            <div class="product-benefit">
+
+              <lucide-icon
+                [img]="ShieldCheckIcon"
+                [size]="22"
+                [strokeWidth]="1.4"
+              ></lucide-icon>
+
+              <div>
+                <strong>Thoughtful design</strong>
+                <span>Made for everyday living</span>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Product Information Sections -->
+
+          <div class="product-accordions">
+
+            <!-- Product Details -->
+
+            <details class="product-accordion" open>
+
+              <summary>
+
+                <span>Product details</span>
+
+                <lucide-icon
+                  [img]="ChevronDownIcon"
+                  [size]="18"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+              </summary>
+
+              <div class="accordion-content">
+
+                <dl class="product-detail-list">
+
+                  <div>
+                    <dt>SKU</dt>
+                    <dd>{{ item.sku }}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Category</dt>
+                    <dd>{{ item.categoryName }}</dd>
+                  </div>
+
+                  @if (item.brandName) {
+
+                    <div>
+                      <dt>Brand</dt>
+                      <dd>{{ item.brandName }}</dd>
+                    </div>
+
+                  }
+
+                  @if (item.materialName) {
+
+                    <div>
+                      <dt>Material</dt>
+                      <dd>{{ item.materialName }}</dd>
+                    </div>
+
+                  }
+
+                  @if (item.colorName) {
+
+                    <div>
+                      <dt>Color</dt>
+                      <dd>{{ item.colorName }}</dd>
+                    </div>
+
+                  }
+
+                </dl>
+
+              </div>
+
+            </details>
+
+            <!-- Specifications -->
+
+            <details class="product-accordion">
+
+              <summary>
+
+                <span>Materials & dimensions</span>
+
+                <lucide-icon
+                  [img]="ChevronDownIcon"
+                  [size]="18"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+              </summary>
+
+              <div class="accordion-content">
+
+                @if (item.specifications.length > 0) {
+
+                  <dl class="product-detail-list">
+
+                    @for (
+                      specification of item.specifications;
+                      track specification.id
+                    ) {
+
+                      <div>
+
+                        <dt>{{ specification.name }}</dt>
+
+                        <dd>
+                          {{ specification.value }}
+                          {{ specification.unit || '' }}
+                        </dd>
+
+                      </div>
+
+                    }
+
+                  </dl>
+
+                } @else {
+
+                  <p>
+                    Additional specifications are not
+                    available for this product yet.
+                  </p>
+
+                }
+
+              </div>
+
+            </details>
+
+            <!-- Delivery -->
+
+            <details class="product-accordion">
+
+              <summary>
+
+                <span>Delivery information</span>
+
+                <lucide-icon
+                  [img]="ChevronDownIcon"
+                  [size]="18"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+              </summary>
+
+              <div
+                class="accordion-content delivery-content"
+                [attr.aria-busy]="isDeliveryLoading()"
+              >
+
+                @if (isDeliveryLoading()) {
+
+                  <div class="delivery-loading" role="status">
+
+                    <lucide-icon
+                      [img]="RefreshIcon"
+                      [size]="20"
+                      class="availability-spinner"
+                    ></lucide-icon>
+
+                    <span>Loading delivery methods...</span>
+
+                  </div>
+
+                } @else if (deliveryError()) {
+
+                  <div class="delivery-error" role="alert">
+
+                    <lucide-icon
+                      [img]="AlertCircleIcon"
+                      [size]="22"
+                    ></lucide-icon>
+
+                    <p>{{ deliveryError() }}</p>
+
+                    <button
+                      type="button"
+                      class="delivery-retry-button"
+                      (click)="loadDeliveryMethods()"
+                    >
+                      Try again
+                    </button>
+
+                  </div>
+
+                } @else if (hasDeliveryMethods()) {
+
+                  <div class="delivery-methods">
+
+                    @for (
+                      method of deliveryMethods();
+                      track method.id
+                    ) {
+
+                      <div class="delivery-method">
+
+                        <div class="delivery-method-icon">
+
+                          <lucide-icon
+                            [img]="TruckIcon"
+                            [size]="22"
+                            [strokeWidth]="1.4"
+                          ></lucide-icon>
+
+                        </div>
+
+                        <div class="delivery-method-information">
+
+                          <strong class="delivery-method-name">
+                            {{ method.name }}
+                          </strong>
+
+                          <span class="delivery-method-estimate">
+                            {{ formatDeliveryEstimate(method) }}
+                          </span>
+
+                          @if (method.description) {
+
+                            <p class="delivery-method-description">
+                              {{ method.description }}
+                            </p>
+
+                          }
+
+                        </div>
+
+                        <span class="delivery-method-price">
+                          {{ formatDeliveryPrice(method.price) }}
+                        </span>
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                  <p class="delivery-note">
+                    Your preferred delivery method can be selected
+                    during checkout.
+                  </p>
+
+                } @else {
+
+                  <div class="delivery-empty">
+
+                    <lucide-icon
+                      [img]="PackageIcon"
+                      [size]="24"
+                      [strokeWidth]="1.4"
+                    ></lucide-icon>
+
+                    <p>
+                      No delivery methods are currently available.
+                    </p>
+
+                  </div>
+
+                }
+
+              </div>
+
+            </details>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Customer Reviews -->
+
+      <app-product-reviews
+        [productId]="item.id"
+      ></app-product-reviews>
+
+      <!-- Related Products -->
+
+      <app-related-products
+        [productId]="item.id"
+        [categoryId]="item.categoryId"
+      ></app-related-products>
+
+      <!-- Back to Catalog -->
+
+      <div class="product-back-navigation">
+
+        <a routerLink="/catalog">
+
+          <lucide-icon
+            [img]="ArrowLeftIcon"
+            [size]="18"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+
+          Continue exploring
+
+        </a>
+
+      </div>
+
+    }
+
+  </div>
+
+</section>

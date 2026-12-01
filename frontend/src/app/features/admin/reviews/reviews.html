@@ -1,0 +1,534 @@
+<section class="reviews-page">
+
+  <!-- Page Heading -->
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">MANAGEMENT</span>
+      <h1>Reviews</h1>
+      <p>Manage customer reviews and product ratings.</p>
+    </div>
+
+    <button
+      class="btn btn-secondary"
+      [disabled]="busy()"
+      (click)="refresh()">
+      Refresh
+    </button>
+  </div>
+
+  <!-- Alerts -->
+
+  @if (success()) {
+    <div class="alert alert-success">
+      {{ success() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-error">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Statistics -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <span class="stat-label">Total reviews</span>
+
+      <strong class="stat-value">
+        {{ loadingStats() ? '...' : totalReviews() }}
+      </strong>
+
+      <span class="stat-description">
+        All customer reviews
+      </span>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">Approved reviews</span>
+
+      <strong class="stat-value approved-value">
+        {{ loadingStats() ? '...' : approvedReviews() }}
+      </strong>
+
+      <span class="stat-description">
+        Published on the storefront
+      </span>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">Pending approval</span>
+
+      <strong class="stat-value pending-value">
+        {{ loadingStats() ? '...' : pendingReviews() }}
+      </strong>
+
+      <span class="stat-description">
+        Reviews awaiting moderation
+      </span>
+    </div>
+
+  </div>
+
+  <!-- Details Loading -->
+
+  @if (loadingDetails()) {
+
+    <div class="panel empty-state">
+      Loading review details...
+    </div>
+
+  }
+
+  <!-- Review Details -->
+
+  @if (selectedReview(); as review) {
+
+    <div class="panel">
+
+      <div class="panel-heading">
+
+        <div>
+          <span class="eyebrow">REVIEW MODERATION</span>
+
+          <h2>Review #{{ review.id }}</h2>
+
+          <p>
+            View customer feedback and manage approval.
+          </p>
+        </div>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="busy()"
+          (click)="closeDetails()">
+          Close
+        </button>
+
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <span>Product</span>
+          <strong>{{ review.productName }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Customer</span>
+          <strong>{{ review.userName }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Rating</span>
+
+          <div
+            class="rating"
+            [attr.aria-label]="review.rating + ' out of 5 stars'">
+
+            @for (star of stars; track star) {
+
+              <span
+                class="star"
+                [class.filled]="star <= review.rating">
+                ★
+              </span>
+
+            }
+
+            <span class="rating-number">
+              {{ review.rating }}/5
+            </span>
+
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <span>Status</span>
+
+          <div>
+            <span
+              class="status"
+              [class.approved]="review.isApproved"
+              [class.pending]="!review.isApproved">
+
+              {{ review.isApproved ? 'Approved' : 'Pending' }}
+
+            </span>
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <span>Created at</span>
+
+          <strong>
+            {{ review.createdAt | date:'dd MMM yyyy, HH:mm' }}
+          </strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Last updated</span>
+
+          <strong>
+            {{ review.updatedAt
+              ? (review.updatedAt | date:'dd MMM yyyy, HH:mm')
+              : 'Not updated' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="comment-section">
+
+        <h3>Customer comment</h3>
+
+        <div class="comment-box">
+          {{ review.comment || 'No comment provided.' }}
+        </div>
+
+      </div>
+
+      <div class="detail-actions">
+
+        <button
+          class="btn"
+          [class.btn-primary]="!review.isApproved"
+          [class.btn-secondary]="review.isApproved"
+          [disabled]="busy()"
+          (click)="toggleApproval(review)">
+
+          {{ review.isApproved
+            ? 'Remove approval'
+            : 'Approve review' }}
+
+        </button>
+
+        @if (isAdmin()) {
+
+          <button
+            class="btn btn-danger"
+            [disabled]="busy()"
+            (click)="deleteReview(review)">
+
+            Delete review
+
+          </button>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- Reviews List -->
+
+  <div class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+        <h2>Customer reviews</h2>
+
+        <p>
+          {{ totalCount() }} reviews found.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Filters -->
+
+    <form
+      class="filters"
+      (ngSubmit)="applyFilters()">
+
+      <input
+        type="search"
+        name="search"
+        [(ngModel)]="search"
+        placeholder="Search reviews..."
+        aria-label="Search reviews"
+        [disabled]="busy()">
+
+      <select
+        name="rating"
+        [(ngModel)]="ratingFilter"
+        aria-label="Filter by rating"
+        [disabled]="busy()">
+
+        <option [ngValue]="null">
+          All ratings
+        </option>
+
+        @for (rating of ratings; track rating) {
+
+          <option [ngValue]="rating">
+            {{ rating }} {{ rating === 1 ? 'star' : 'stars' }}
+          </option>
+
+        }
+
+      </select>
+
+      <select
+        name="approval"
+        [(ngModel)]="approvalFilter"
+        aria-label="Filter by approval status"
+        [disabled]="busy()">
+
+        <option value="all">
+          All statuses
+        </option>
+
+        <option value="approved">
+          Approved
+        </option>
+
+        <option value="pending">
+          Pending
+        </option>
+
+      </select>
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="busy()">
+
+        Apply filters
+
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="busy()"
+        (click)="resetFilters()">
+
+        Reset
+
+      </button>
+
+    </form>
+
+    <!-- Reviews Table -->
+
+    @if (loading()) {
+
+      <div class="empty-state">
+        Loading reviews...
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Customer</th>
+              <th>Rating</th>
+              <th>Comment</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (item of reviews(); track item.id) {
+
+              <tr
+                [class.selected-row]="selectedReview()?.id === item.id">
+
+                <td>
+                  <strong class="product-name">
+                    {{ item.productName }}
+                  </strong>
+                </td>
+
+                <td>
+                  {{ item.userName }}
+                </td>
+
+                <td>
+
+                  <div
+                    class="rating"
+                    [attr.aria-label]="item.rating + ' out of 5 stars'">
+
+                    @for (star of stars; track star) {
+
+                      <span
+                        class="star"
+                        [class.filled]="star <= item.rating">
+                        ★
+                      </span>
+
+                    }
+
+                    <span class="rating-number">
+                      {{ item.rating }}/5
+                    </span>
+
+                  </div>
+
+                </td>
+
+                <td>
+
+                  <span class="comment-preview">
+                    {{ item.comment || 'No comment' }}
+                  </span>
+
+                </td>
+
+                <td class="date-cell">
+
+                  {{ item.createdAt | date:'dd MMM yyyy' }}
+
+                </td>
+
+                <td>
+
+                  <span
+                    class="status"
+                    [class.approved]="item.isApproved"
+                    [class.pending]="!item.isApproved">
+
+                    {{ item.isApproved
+                      ? 'Approved'
+                      : 'Pending' }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <div class="table-actions">
+
+                    <button
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy()"
+                      (click)="openDetails(item)">
+
+                      Details
+
+                    </button>
+
+                    <button
+                      class="btn btn-small"
+                      [class.btn-primary]="!item.isApproved"
+                      [class.btn-secondary]="item.isApproved"
+                      [disabled]="busy()"
+                      (click)="toggleApproval(item)">
+
+                      {{ item.isApproved
+                        ? 'Unapprove'
+                        : 'Approve' }}
+
+                    </button>
+
+                    @if (isAdmin()) {
+
+                      <button
+                        class="btn btn-danger btn-small"
+                        [disabled]="busy()"
+                        (click)="deleteReview(item)">
+
+                        Delete
+
+                      </button>
+
+                    }
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="7" class="empty-state">
+                  No reviews found.
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+    <!-- Pagination -->
+
+    <div class="pagination">
+
+      <span class="pagination-info">
+
+        Showing {{ showingFrom() }}–{{ showingTo() }}
+        of {{ totalCount() }} reviews
+
+      </span>
+
+      <div class="pagination-controls">
+
+        <select
+          aria-label="Reviews per page"
+          [ngModel]="pageSize()"
+          (ngModelChange)="changePageSize($event)"
+          [disabled]="busy()">
+
+          <option [ngValue]="10">10 per page</option>
+          <option [ngValue]="20">20 per page</option>
+          <option [ngValue]="50">50 per page</option>
+
+        </select>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="busy() || !hasPreviousPage()"
+          (click)="previousPage()">
+
+          Previous
+
+        </button>
+
+        <span class="page-indicator">
+
+          {{ totalPages() === 0 ? 0 : pageNumber() }}
+          / {{ totalPages() }}
+
+        </span>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="busy() || !hasNextPage()"
+          (click)="nextPage()">
+
+          Next
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

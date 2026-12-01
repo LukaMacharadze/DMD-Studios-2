@@ -1,0 +1,344 @@
+<section class="auth-page">
+
+  <div class="auth-visual">
+
+    <div class="auth-visual-content">
+
+      <span class="visual-label">DMD STUDIOS</span>
+
+      <h2>
+        Make room for<br>
+        <em>better living.</em>
+      </h2>
+
+      <p>
+        Create your account and discover furniture
+        designed around your everyday life.
+      </p>
+
+    </div>
+
+    <span class="visual-footer">
+      DESIGNED FOR LIVING.
+    </span>
+
+  </div>
+
+  <div class="auth-panel">
+
+    <div class="auth-content">
+
+      <a routerLink="/" class="back-link">
+
+        <lucide-icon
+          [img]="ArrowLeftIcon"
+          [size]="16"
+        ></lucide-icon>
+
+        Back to home
+
+      </a>
+
+      <div class="auth-heading">
+
+        <span class="eyebrow">JOIN DMD STUDIOS</span>
+
+        <h1>Create an account.</h1>
+
+        <p>
+          A more personal way to discover your next favorite piece.
+        </p>
+
+      </div>
+
+      @if (errorMessage()) {
+
+        <div class="form-alert" role="alert">
+
+          <lucide-icon
+            [img]="AlertCircleIcon"
+            [size]="20"
+          ></lucide-icon>
+
+          <span>{{ errorMessage() }}</span>
+
+        </div>
+
+      }
+
+      <form
+        [formGroup]="registerForm"
+        (ngSubmit)="onSubmit()"
+        class="auth-form"
+        novalidate
+      >
+
+        <!-- Name -->
+
+        <div class="form-row">
+
+          <div class="form-field">
+
+            <label for="firstName">First name</label>
+
+            <input
+              id="firstName"
+              type="text"
+              formControlName="firstName"
+              placeholder="First name"
+              autocomplete="given-name"
+              [class.invalid]="firstName.touched && firstName.invalid"
+            >
+
+            @if (firstName.touched && firstName.invalid) {
+
+              <span class="field-error">
+
+                @if (firstName.hasError('maxlength')) {
+                  Maximum 50 characters.
+                } @else {
+                  First name is required.
+                }
+
+              </span>
+
+            }
+
+          </div>
+
+          <div class="form-field">
+
+            <label for="lastName">Last name</label>
+
+            <input
+              id="lastName"
+              type="text"
+              formControlName="lastName"
+              placeholder="Last name"
+              autocomplete="family-name"
+              [class.invalid]="lastName.touched && lastName.invalid"
+            >
+
+            @if (lastName.touched && lastName.invalid) {
+
+              <span class="field-error">
+
+                @if (lastName.hasError('maxlength')) {
+                  Maximum 50 characters.
+                } @else {
+                  Last name is required.
+                }
+
+              </span>
+
+            }
+
+          </div>
+
+        </div>
+
+        <!-- Email -->
+
+        <div class="form-field">
+
+          <label for="email">Email address</label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            [class.invalid]="email.touched && email.invalid"
+          >
+
+          @if (email.touched && email.invalid) {
+
+            <span class="field-error">
+
+              @if (email.hasError('required')) {
+                Email address is required.
+              } @else {
+                Please enter a valid email address.
+              }
+
+            </span>
+
+          }
+
+        </div>
+
+        <!-- Password -->
+
+        <div class="form-field">
+
+          <label for="password">Password</label>
+
+          <div class="password-field">
+
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Create a password"
+              autocomplete="new-password"
+              [class.invalid]="password.touched && password.invalid"
+            >
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            >
+
+              <lucide-icon
+                [img]="showPassword() ? EyeOffIcon : EyeIcon"
+                [size]="19"
+                [strokeWidth]="1.5"
+              ></lucide-icon>
+
+            </button>
+
+          </div>
+
+          <span class="field-hint">
+            At least 8 characters, including uppercase,
+            lowercase, a number and a special character.
+          </span>
+
+          @if (password.touched && password.invalid) {
+
+            <span class="field-error">
+
+              @if (password.hasError('required')) {
+                Password is required.
+              } @else if (password.hasError('maxlength')) {
+                Maximum 128 characters.
+              } @else {
+                Password does not meet the requirements.
+              }
+
+            </span>
+
+          }
+
+        </div>
+
+        <!-- Confirm Password -->
+
+        <div class="form-field">
+
+          <label for="confirmPassword">Confirm password</label>
+
+          <div class="password-field">
+
+            <input
+              id="confirmPassword"
+              [type]="showConfirmPassword() ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              placeholder="Confirm your password"
+              autocomplete="new-password"
+              [class.invalid]="
+                confirmPassword.touched &&
+                (
+                  confirmPassword.invalid ||
+                  registerForm.hasError('passwordMismatch')
+                )
+              "
+            >
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="toggleConfirmPassword()"
+              [attr.aria-label]="showConfirmPassword() ? 'Hide password' : 'Show password'"
+            >
+
+              <lucide-icon
+                [img]="showConfirmPassword() ? EyeOffIcon : EyeIcon"
+                [size]="19"
+                [strokeWidth]="1.5"
+              ></lucide-icon>
+
+            </button>
+
+          </div>
+
+          @if (confirmPassword.touched) {
+
+            @if (confirmPassword.hasError('required')) {
+
+              <span class="field-error">
+                Please confirm your password.
+              </span>
+
+            } @else if (registerForm.hasError('passwordMismatch')) {
+
+              <span class="field-error">
+                Passwords do not match.
+              </span>
+
+            } @else if (confirmPassword.hasError('maxlength')) {
+
+              <span class="field-error">
+                Maximum 128 characters.
+              </span>
+
+            }
+
+          }
+
+        </div>
+
+        <!-- Submit -->
+
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="isLoading()"
+        >
+
+          @if (isLoading()) {
+
+            <lucide-icon
+              [img]="LoaderIcon"
+              [size]="19"
+              class="spinner"
+            ></lucide-icon>
+
+            Creating account...
+
+          } @else {
+
+            Create account
+
+            <lucide-icon
+              [img]="ArrowRightIcon"
+              [size]="19"
+              [strokeWidth]="1.5"
+            ></lucide-icon>
+
+          }
+
+        </button>
+
+      </form>
+
+      <div class="auth-switch">
+
+        <span>Already have an account?</span>
+
+        <a routerLink="/login">Sign in</a>
+
+      </div>
+
+      <p class="auth-footer">
+        DMD STUDIOS — DESIGNED FOR LIVING.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>

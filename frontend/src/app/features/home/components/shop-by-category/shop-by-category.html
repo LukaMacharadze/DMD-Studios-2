@@ -1,0 +1,163 @@
+<section class="category-section">
+  <div class="container">
+
+    <!-- Section heading -->
+    <div class="section-header">
+
+      <div class="section-heading">
+
+        <div class="section-eyebrow">
+          <span class="eyebrow-line"></span>
+          <span>02 / EXPLORE OUR COLLECTIONS</span>
+        </div>
+
+        <h2 class="section-title">
+          Find your <em>space.</em>
+        </h2>
+
+        <p class="section-description">
+          Discover thoughtfully curated furniture
+          for every room in your home.
+        </p>
+
+      </div>
+
+      <a
+        routerLink="/catalog"
+        class="view-all-link"
+      >
+        View all collections
+
+        <lucide-icon
+          [img]="ArrowIcon"
+          [size]="20"
+          [strokeWidth]="1.5"
+        ></lucide-icon>
+      </a>
+
+    </div>
+
+    <!-- Loading state -->
+    @if (isLoading()) {
+
+      <div class="category-grid" aria-busy="true">
+
+        @for (item of [1, 2, 3, 4]; track item) {
+
+          <div class="category-skeleton">
+            <div class="skeleton-image"></div>
+            <div class="skeleton-title"></div>
+            <div class="skeleton-text"></div>
+          </div>
+
+        }
+
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <!-- Error state -->
+      <div class="category-state" role="alert">
+
+        <p>{{ errorMessage() }}</p>
+
+        <button
+          type="button"
+          class="retry-button"
+          (click)="loadCategories()"
+        >
+          Try again
+        </button>
+
+      </div>
+
+    } @else if (categories().length === 0) {
+
+      <!-- Empty state -->
+      <div class="category-state">
+        <p>No collections available at the moment.</p>
+      </div>
+
+    } @else {
+
+      <!-- Category cards -->
+      <div class="category-grid">
+
+        @for (
+          category of categories();
+          track category.id;
+          let index = $index
+        ) {
+
+          <a
+            class="category-card"
+            routerLink="/catalog"
+            [queryParams]="{ categoryId: category.id }"
+          >
+
+            <div class="category-visual">
+
+              <img
+                [src]="getCategoryImage(category)"
+                [alt]="category.name + ' furniture collection'"
+                class="category-image"
+                loading="lazy"
+                (error)="handleImageError($event)"
+              />
+
+              <div class="category-overlay"></div>
+
+              <span class="category-number">
+                0{{ index + 1 }}
+              </span>
+
+              <div class="category-arrow">
+
+                <lucide-icon
+                  [img]="ArrowIcon"
+                  [size]="24"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+              </div>
+
+            </div>
+
+            <div class="category-content">
+
+              <div class="category-info">
+
+                <h3 class="category-name">
+                  {{ category.name }}
+                </h3>
+
+                <span class="category-description">
+                  {{ category.children.length }}
+                  {{
+                    category.children.length === 1
+                      ? 'collection'
+                      : 'collections'
+                  }}
+                </span>
+
+              </div>
+
+              <lucide-icon
+                class="category-link-icon"
+                [img]="ArrowRightIcon"
+                [size]="22"
+                [strokeWidth]="1.5"
+              ></lucide-icon>
+
+            </div>
+
+          </a>
+
+        }
+
+      </div>
+
+    }
+
+  </div>
+</section>

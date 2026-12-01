@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+.home-page {
+  width: 100%;
+}
+
+.home-page > * {
+  display: block;
+}
+
+#brand-benefits {
+  scroll-margin-top: calc(var(--header-height) + 34px);
+}

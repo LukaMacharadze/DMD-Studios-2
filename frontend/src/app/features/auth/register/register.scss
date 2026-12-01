@@ -1,0 +1,53 @@
+@use '../auth-shared';
+
+// ========================================
+// Registration Layout
+// ========================================
+
+.auth-page {
+  min-height: 880px;
+}
+
+.auth-visual {
+  background-image: url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85');
+}
+
+.auth-content {
+  max-width: 480px;
+}
+
+.auth-heading {
+  margin-bottom: 28px;
+}
+
+.auth-form {
+  gap: 20px;
+}
+
+.back-link {
+  margin-bottom: 36px;
+}
+
+.auth-footer {
+  margin-top: 36px;
+}
+
+// ========================================
+// Responsive Design
+// ========================================
+
+@media (max-width: 768px) {
+  .auth-page {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-form {
+    gap: 18px;
+  }
+
+  .form-row {
+    gap: 18px;
+  }
+}

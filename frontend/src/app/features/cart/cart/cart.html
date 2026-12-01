@@ -1,0 +1,843 @@
+<section class="cart-page">
+
+  <div class="container">
+
+    <!-- Breadcrumbs -->
+
+    <nav class="cart-breadcrumbs" aria-label="Breadcrumb">
+
+      <a routerLink="/">Home</a>
+
+      <span>/</span>
+
+      <span aria-current="page">Shopping cart</span>
+
+    </nav>
+
+    <!-- Page Heading -->
+
+    <div class="cart-heading">
+
+      <div class="cart-heading-content">
+
+        <span class="section-label">
+          YOUR SELECTION
+        </span>
+
+        <h1>Shopping cart<span>.</span></h1>
+
+        <p>
+          Thoughtfully selected pieces for your home.
+        </p>
+
+      </div>
+
+      @if (cart() && !isEmpty()) {
+
+        <div class="cart-heading-count">
+
+          <lucide-icon
+            [img]="ShoppingBagIcon"
+            [size]="22"
+            [strokeWidth]="1.4"
+          ></lucide-icon>
+
+          <span>{{ itemCountLabel() }}</span>
+
+        </div>
+
+      }
+
+    </div>
+
+    <!-- Loading State -->
+
+    @if (isLoading() && !cart()) {
+
+      <div class="cart-loading" role="status">
+
+        <lucide-icon
+          [img]="RefreshIcon"
+          [size]="30"
+          [strokeWidth]="1.4"
+          class="cart-spinner"
+        ></lucide-icon>
+
+        <h2>Loading your cart</h2>
+
+        <p>Please wait a moment.</p>
+
+      </div>
+
+    } @else if (errorMessage() && !cart()) {
+
+      <!-- Initial Error State -->
+
+      <div class="cart-state">
+
+        <div class="cart-state-icon">
+
+          <lucide-icon
+            [img]="AlertCircleIcon"
+            [size]="36"
+            [strokeWidth]="1.3"
+          ></lucide-icon>
+
+        </div>
+
+        <h2>Unable to load your cart</h2>
+
+        <p>{{ errorMessage() }}</p>
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="isBusy()"
+          (click)="loadCart()"
+        >
+
+          <lucide-icon
+            [img]="RefreshIcon"
+            [size]="18"
+          ></lucide-icon>
+
+          Try again
+
+        </button>
+
+      </div>
+
+    } @else if (!cart()) {
+
+      <div class="cart-state">
+
+        <p>Your cart is not available yet.</p>
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="isBusy()"
+          (click)="loadCart()"
+        >
+          Refresh cart
+        </button>
+
+        <a routerLink="/login" class="continue-shopping">
+          Sign in
+        </a>
+
+      </div>
+
+    } @else {
+
+      <!-- Success Notification -->
+
+      @if (successMessage()) {
+
+        <div
+          class="cart-notification notification-success"
+          role="status"
+        >
+
+          <lucide-icon
+            [img]="CheckCircleIcon"
+            [size]="22"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+
+          <span>{{ successMessage() }}</span>
+
+          <button
+            type="button"
+            class="notification-close"
+            aria-label="Dismiss notification"
+            (click)="dismissSuccessMessage()"
+          >
+
+            <lucide-icon
+              [img]="CloseIcon"
+              [size]="18"
+            ></lucide-icon>
+
+          </button>
+
+        </div>
+
+      }
+
+      <!-- Error Notification -->
+
+      @if (errorMessage()) {
+
+        <div
+          class="cart-notification notification-error"
+          role="alert"
+        >
+
+          <lucide-icon
+            [img]="AlertCircleIcon"
+            [size]="22"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+
+          <span>{{ errorMessage() }}</span>
+
+          <button
+            type="button"
+            class="notification-retry"
+            [disabled]="isBusy()"
+            (click)="loadCart()"
+          >
+            Refresh cart
+          </button>
+
+        </div>
+
+      }
+
+      <!-- Empty Cart -->
+
+      @if (isEmpty()) {
+
+        <div class="cart-state empty-cart">
+
+          <div class="cart-state-icon">
+
+            <lucide-icon
+              [img]="ShoppingBagIcon"
+              [size]="42"
+              [strokeWidth]="1.2"
+            ></lucide-icon>
+
+          </div>
+
+          <span class="section-label">
+            MAKE ROOM FOR SOMETHING BEAUTIFUL
+          </span>
+
+          <h2>Your cart is empty.</h2>
+
+          <p>
+            Discover thoughtfully designed furniture
+            and find something that feels like home.
+          </p>
+
+          <a routerLink="/catalog" class="primary-button">
+
+            Explore the collection
+
+            <lucide-icon
+              [img]="ArrowRightIcon"
+              [size]="18"
+              [strokeWidth]="1.5"
+            ></lucide-icon>
+
+          </a>
+
+        </div>
+
+      } @else {
+
+        <!-- Unavailable Items Warning -->
+
+        @if (hasUnavailableItems()) {
+
+          <div
+            class="cart-notification notification-warning"
+            role="alert"
+          >
+
+            <lucide-icon
+              [img]="AlertCircleIcon"
+              [size]="22"
+              [strokeWidth]="1.5"
+            ></lucide-icon>
+
+            <span>
+              Some items in your cart are unavailable.
+              Please update or remove them before checkout.
+            </span>
+
+          </div>
+
+        }
+
+        <!-- Main Cart Layout -->
+
+        <div
+          class="cart-layout"
+          [attr.aria-busy]="isBusy()"
+        >
+
+          <!-- Cart Products -->
+
+          <div class="cart-products">
+
+            <!-- Table Heading -->
+
+            <div class="cart-table-heading">
+
+              <span>Product</span>
+
+              <span>Quantity</span>
+
+              <span>Total</span>
+
+              <span></span>
+
+            </div>
+
+            <!-- Cart Items -->
+
+            <div class="cart-items">
+
+              @for (item of items(); track item.id) {
+
+                <article
+                  class="cart-item"
+                  [class.item-unavailable]="!item.isAvailable"
+                  [class.item-updating]="updatingItemId() === item.id"
+                >
+
+                  <!-- Product Information -->
+
+                  <div class="cart-product">
+
+                    <a
+                      class="cart-product-image"
+                      [routerLink]="['/products', item.productSlug]"
+                      [attr.aria-label]="'View ' + item.productName"
+                    >
+
+                      <img
+                        [src]="getProductImage(item)"
+                        [alt]="item.productName"
+                        loading="lazy"
+                        (error)="handleImageError($event)"
+                      />
+
+                      @if (item.hasDiscount) {
+
+                        <span class="cart-sale-badge">
+
+                          -{{ item.discountPercentage | number:'1.0-2' }}%
+
+                        </span>
+
+                      }
+
+                    </a>
+
+                    <div class="cart-product-information">
+
+                      <span class="cart-product-sku">
+                        {{ item.productSku }}
+                      </span>
+
+                      <a
+                        class="cart-product-name"
+                        [routerLink]="['/products', item.productSlug]"
+                      >
+                        {{ item.productName }}
+                      </a>
+
+                      <!-- Unit Price -->
+
+                      <div class="cart-unit-price">
+
+                        @if (item.hasDiscount) {
+
+                          <span class="discounted-price">
+                            {{ item.finalUnitPrice | number:'1.2-2' }} ₾
+                          </span>
+
+                          <span class="original-price">
+                            {{ item.unitPrice | number:'1.2-2' }} ₾
+                          </span>
+
+                        } @else {
+
+                          <span>
+                            {{ item.unitPrice | number:'1.2-2' }} ₾
+                          </span>
+
+                        }
+
+                      </div>
+
+                      <!-- Promotion -->
+
+                      @if (item.hasDiscount && item.promotionName) {
+
+                        <span class="cart-promotion-name">
+                          {{ item.promotionName }}
+                        </span>
+
+                      }
+
+                      <!-- Availability -->
+
+                      <div
+                        class="cart-item-availability"
+                        [class.available]="item.isAvailable"
+                        [class.unavailable]="!item.isAvailable"
+                      >
+
+                        <lucide-icon
+                          [img]="item.isAvailable ? CheckCircleIcon : AlertCircleIcon"
+                          [size]="14"
+                          [strokeWidth]="1.5"
+                        ></lucide-icon>
+
+                        <span>
+                          {{ getAvailabilityMessage(item) }}
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                  <!-- Quantity Controls -->
+
+                  <div class="cart-quantity">
+
+                    <span class="mobile-column-label">
+                      Quantity
+                    </span>
+
+                    <div
+                      class="cart-quantity-selector"
+                      role="group"
+                      [attr.aria-label]="'Quantity of ' + item.productName"
+                    >
+
+                      <button
+                        type="button"
+                        [disabled]="!canDecreaseQuantity(item)"
+                        [attr.aria-label]="'Decrease quantity of ' + item.productName"
+                        (click)="decreaseQuantity(item)"
+                      >
+
+                        <lucide-icon
+                          [img]="MinusIcon"
+                          [size]="16"
+                          [strokeWidth]="1.5"
+                        ></lucide-icon>
+
+                      </button>
+
+                      <span
+                        class="cart-quantity-value"
+                        aria-live="polite"
+                      >
+
+                        @if (updatingItemId() === item.id) {
+
+                          <lucide-icon
+                            [img]="RefreshIcon"
+                            [size]="15"
+                            class="cart-spinner"
+                          ></lucide-icon>
+
+                        } @else {
+
+                          {{ item.quantity }}
+
+                        }
+
+                      </span>
+
+                      <button
+                        type="button"
+                        [disabled]="!canIncreaseQuantity(item)"
+                        [attr.aria-label]="'Increase quantity of ' + item.productName"
+                        (click)="increaseQuantity(item)"
+                      >
+
+                        <lucide-icon
+                          [img]="PlusIcon"
+                          [size]="16"
+                          [strokeWidth]="1.5"
+                        ></lucide-icon>
+
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                  <!-- Item Total -->
+
+                  <div class="cart-item-total">
+
+                    <span class="mobile-column-label">
+                      Total
+                    </span>
+
+                    <strong>
+                      {{ item.totalPrice | number:'1.2-2' }} ₾
+                    </strong>
+
+                    @if (item.hasDiscount) {
+
+                      <span class="cart-item-saving">
+
+                        Save {{ item.totalDiscountAmount | number:'1.2-2' }} ₾
+
+                      </span>
+
+                    }
+
+                  </div>
+
+                  <!-- Remove Item -->
+
+                  <div class="cart-item-actions">
+
+                    <button
+                      type="button"
+                      class="remove-item-button"
+                      [disabled]="isBusy()"
+                      [attr.aria-label]="'Remove ' + item.productName"
+                      (click)="removeItem(item)"
+                    >
+
+                      <lucide-icon
+                        [img]="TrashIcon"
+                        [size]="19"
+                        [strokeWidth]="1.5"
+                      ></lucide-icon>
+
+                    </button>
+
+                  </div>
+
+                </article>
+
+              }
+
+            </div>
+
+            <!-- Cart Bottom Actions -->
+
+            <div class="cart-bottom-actions">
+
+              <a
+                routerLink="/catalog"
+                class="continue-shopping"
+              >
+
+                <lucide-icon
+                  [img]="ArrowLeftIcon"
+                  [size]="18"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+                Continue shopping
+
+              </a>
+
+              <button
+                type="button"
+                class="clear-cart-button"
+                [disabled]="isBusy()"
+                (click)="openClearConfirmation()"
+              >
+
+                <lucide-icon
+                  [img]="TrashIcon"
+                  [size]="16"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+                Clear cart
+
+              </button>
+
+            </div>
+
+            <!-- Clear Cart Confirmation -->
+
+            @if (showClearConfirmation()) {
+
+              <section
+                class="clear-confirmation"
+                aria-labelledby="clear-confirmation-title"
+              >
+
+                <div class="confirmation-icon">
+
+                  <lucide-icon
+                    [img]="AlertCircleIcon"
+                    [size]="24"
+                    [strokeWidth]="1.5"
+                  ></lucide-icon>
+
+                </div>
+
+                <div class="confirmation-content">
+
+                  <h3 id="clear-confirmation-title">
+                    Clear your shopping cart?
+                  </h3>
+
+                  <p>
+                    All items will be removed from your cart.
+                    This action cannot be undone.
+                  </p>
+
+                  <div class="confirmation-actions">
+
+                    <button
+                      type="button"
+                      class="confirmation-cancel"
+                      [disabled]="isClearingCart()"
+                      (click)="closeClearConfirmation()"
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="button"
+                      class="confirmation-delete"
+                      [disabled]="isBusy() || isClearingCart()"
+                      (click)="clearCart()"
+                    >
+
+                      @if (isClearingCart()) {
+
+                        <lucide-icon
+                          [img]="RefreshIcon"
+                          [size]="16"
+                          class="cart-spinner"
+                        ></lucide-icon>
+
+                        Clearing...
+
+                      } @else {
+
+                        Clear cart
+
+                      }
+
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </section>
+
+            }
+
+          </div>
+
+          <!-- Order Summary -->
+
+          <aside class="order-summary">
+
+            <span class="summary-eyebrow">
+              YOUR ORDER
+            </span>
+
+            <h2>Order summary</h2>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-details">
+
+              <div class="summary-row">
+
+                <span>Subtotal ({{ itemCountLabel() }})</span>
+
+                <strong>
+                  {{ subtotal() | number:'1.2-2' }} ₾
+                </strong>
+
+              </div>
+
+              <div
+                class="summary-row"
+                [class.summary-discount]="hasDiscount()"
+              >
+
+                <span>Discount</span>
+
+                <strong>
+
+                  @if (hasDiscount()) {
+                    -
+                  }
+
+                  {{ discountAmount() | number:'1.2-2' }} ₾
+
+                </strong>
+
+              </div>
+
+              <div class="summary-row summary-delivery">
+
+                <span>Delivery</span>
+
+                <span>Calculated at checkout</span>
+
+              </div>
+
+            </div>
+
+            @if (hasDiscount()) {
+
+              <div class="summary-saving">
+
+                <lucide-icon
+                  [img]="CheckCircleIcon"
+                  [size]="18"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+                <span>
+                  You're saving
+                  {{ discountAmount() | number:'1.2-2' }} ₾
+                  on this order.
+                </span>
+
+              </div>
+
+            }
+
+            <div class="summary-divider"></div>
+
+            <!-- Estimated Total -->
+
+            <div class="summary-total">
+
+              <div>
+
+                <span>Estimated total</span>
+
+                <small>Excluding delivery</small>
+
+              </div>
+
+              <strong>
+                {{ totalAmount() | number:'1.2-2' }} ₾
+              </strong>
+
+            </div>
+
+            
+<!-- Checkout -->
+
+<button
+  type="button"
+  class="checkout-button"
+  [disabled]="!canCheckout()"
+  [routerLink]="canCheckout() ? ['/checkout'] : null"
+>
+
+  <span>Proceed to checkout</span>
+
+  <lucide-icon
+    [img]="ArrowRightIcon"
+    [size]="20"
+    [strokeWidth]="1.5"
+  ></lucide-icon>
+
+</button>
+
+@if (!canCheckout()) {
+
+  <p class="checkout-unavailable">
+
+    @if (hasUnavailableItems()) {
+
+      Update unavailable items to continue.
+
+    } @else if (isBusy()) {
+
+      Updating your shopping cart...
+
+    } @else {
+
+      Refresh your cart before continuing.
+
+    }
+
+  </p>
+
+}
+
+<!-- Shopping Benefits -->
+            <!-- Shopping Benefits -->
+
+            <div class="summary-benefits">
+
+              <div class="summary-benefit">
+
+                <lucide-icon
+                  [img]="ShieldCheckIcon"
+                  [size]="22"
+                  [strokeWidth]="1.4"
+                ></lucide-icon>
+
+                <div>
+
+                  <strong>Account-protected shopping</strong>
+
+                  <span>Your cart is saved to your account.</span>
+
+                </div>
+
+              </div>
+
+              <div class="summary-benefit">
+
+                <lucide-icon
+                  [img]="TruckIcon"
+                  [size]="22"
+                  [strokeWidth]="1.4"
+                ></lucide-icon>
+
+                <div>
+
+                  <strong>Nationwide delivery</strong>
+
+                  <span>Delivery across Georgia.</span>
+
+                </div>
+
+              </div>
+
+              <div class="summary-benefit">
+
+                <lucide-icon
+                  [img]="PackageIcon"
+                  [size]="22"
+                  [strokeWidth]="1.4"
+                ></lucide-icon>
+
+                <div>
+
+                  <strong>Thoughtfully selected</strong>
+
+                  <span>Furniture for everyday living.</span>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </aside>
+
+        </div>
+
+      }
+
+    }
+
+  </div>
+
+</section>

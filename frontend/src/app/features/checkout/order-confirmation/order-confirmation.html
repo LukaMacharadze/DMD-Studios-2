@@ -1,0 +1,662 @@
+
+<section class="confirmation-page">
+
+  <div class="container">
+
+    <!-- Breadcrumbs -->
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+
+      <a routerLink="/">Home</a>
+
+      <span>/</span>
+
+      <span aria-current="page">Order confirmation</span>
+
+    </nav>
+
+    <!-- Loading State -->
+
+    @if (isLoading()) {
+
+      <div class="page-state" role="status">
+
+        <lucide-icon
+          [img]="RefreshIcon"
+          [size]="36"
+          class="spinner"
+        ></lucide-icon>
+
+        <h2>Preparing your confirmation</h2>
+
+        <p>Please wait while we retrieve your order.</p>
+
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <!-- Error State -->
+
+      <div class="page-state" role="alert">
+
+        <lucide-icon
+          [img]="AlertCircleIcon"
+          [size]="44"
+          [strokeWidth]="1.3"
+        ></lucide-icon>
+
+        <h2>Unable to load your order.</h2>
+
+        <p>{{ errorMessage() }}</p>
+
+        <div class="state-actions">
+
+          <button
+            type="button"
+            class="button button-primary"
+            (click)="loadOrder()"
+          >
+            Try again
+          </button>
+
+          <a
+            routerLink="/"
+            class="button button-outline"
+          >
+            Return home
+          </a>
+
+        </div>
+
+      </div>
+
+    } @else if (order(); as currentOrder) {
+
+      <!-- Confirmation Heading -->
+
+      <header class="confirmation-heading">
+
+        <div class="success-icon">
+
+          <lucide-icon
+            [img]="CheckCircleIcon"
+            [size]="44"
+            [strokeWidth]="1.2"
+          ></lucide-icon>
+
+        </div>
+
+        <span class="eyebrow">
+          ORDER CONFIRMATION
+        </span>
+
+        <h1>Thank you<span>.</span></h1>
+
+        <p class="heading-description">
+          Your order has been placed successfully.
+        </p>
+
+        <p class="heading-subtitle">
+          One step closer to a space that feels like home.
+        </p>
+
+        <div class="order-reference">
+
+          <span>ORDER NUMBER</span>
+
+          <strong>{{ currentOrder.orderNumber }}</strong>
+
+        </div>
+
+      </header>
+
+      <!-- Progress -->
+
+      <div class="checkout-progress">
+
+        <div class="progress-step">
+
+          <span class="progress-icon">
+
+            <lucide-icon
+              [img]="CheckCircleIcon"
+              [size]="19"
+            ></lucide-icon>
+
+          </span>
+
+          <span>Shopping cart</span>
+
+        </div>
+
+        <div class="progress-line"></div>
+
+        <div class="progress-step">
+
+          <span class="progress-icon">
+
+            <lucide-icon
+              [img]="CheckCircleIcon"
+              [size]="19"
+            ></lucide-icon>
+
+          </span>
+
+          <span>Checkout</span>
+
+        </div>
+
+        <div class="progress-line"></div>
+
+        <div class="progress-step active">
+
+          <span class="progress-icon">
+
+            <lucide-icon
+              [img]="CheckCircleIcon"
+              [size]="19"
+            ></lucide-icon>
+
+          </span>
+
+          <span>Confirmation</span>
+
+        </div>
+
+      </div>
+
+      <div class="confirmation-layout">
+
+        <!-- Order Information -->
+
+        <div class="confirmation-details">
+
+          <section class="detail-card">
+
+            <div class="card-heading">
+
+              <lucide-icon
+                [img]="PackageIcon"
+                [size]="24"
+                [strokeWidth]="1.4"
+              ></lucide-icon>
+
+              <div>
+
+                <h2>Order details</h2>
+
+                <p>Your purchase information.</p>
+
+              </div>
+
+            </div>
+
+            <div class="detail-grid">
+
+              <div class="detail-item">
+
+                <span>Order number</span>
+
+                <strong>
+                  {{ currentOrder.orderNumber }}
+                </strong>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span>Order date</span>
+
+                <strong>
+                  {{ currentOrder.createdAt | date:'dd MMM yyyy, HH:mm' }}
+                </strong>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span>Order status</span>
+
+                <div
+                  class="status-badge"
+                  [class]="getStatusClass(currentOrder.status)"
+                >
+
+                  <span class="status-dot"></span>
+
+                  {{ formatStatus(currentOrder.status) }}
+
+                </div>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span>Total quantity</span>
+
+                <strong>
+
+                  {{ currentOrder.totalQuantity }}
+
+                  {{ currentOrder.totalQuantity === 1 ? 'item' : 'items' }}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- Delivery Information -->
+
+          <section class="detail-card">
+
+            <div class="card-heading">
+
+              <lucide-icon
+                [img]="TruckIcon"
+                [size]="24"
+                [strokeWidth]="1.4"
+              ></lucide-icon>
+
+              <div>
+
+                <h2>Delivery information</h2>
+
+                <p>Where your order will be delivered.</p>
+
+              </div>
+
+            </div>
+
+            <div class="detail-grid">
+
+              <div class="detail-item">
+
+                <span>Recipient</span>
+
+                <strong>
+                  {{ currentOrder.recipientName }}
+                </strong>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span>Phone number</span>
+
+                <strong>
+                  {{ currentOrder.recipientPhone }}
+                </strong>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span>City</span>
+
+                <strong>
+                  {{ currentOrder.shippingCity }}
+                </strong>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span>Shipping address</span>
+
+                <strong>
+                  {{ currentOrder.shippingAddress }}
+                </strong>
+
+              </div>
+
+              @if (currentOrder.customerNote) {
+
+                <div class="detail-item full-width">
+
+                  <span>Order notes</span>
+
+                  <strong class="customer-note">
+                    {{ currentOrder.customerNote }}
+                  </strong>
+
+                </div>
+
+              }
+
+            </div>
+
+          </section>
+
+          <!-- Payment Information -->
+
+          <section class="detail-card">
+
+            <div class="card-heading">
+
+              <lucide-icon
+                [img]="CreditCardIcon"
+                [size]="24"
+                [strokeWidth]="1.4"
+              ></lucide-icon>
+
+              <div>
+
+                <h2>Payment information</h2>
+
+                <p>Your selected payment method.</p>
+
+              </div>
+
+            </div>
+
+            @if (payment(); as currentPayment) {
+
+              <div class="detail-grid">
+
+                <div class="detail-item">
+
+                  <span>Payment method</span>
+
+                  <strong>
+                    {{ formatPaymentMethod(currentPayment.paymentMethod) }}
+                  </strong>
+
+                </div>
+
+                <div class="detail-item">
+
+                  <span>Payment status</span>
+
+                  <div
+                    class="status-badge"
+                    [class]="getStatusClass(currentPayment.status)"
+                  >
+
+                    <span class="status-dot"></span>
+
+                    {{ formatStatus(currentPayment.status) }}
+
+                  </div>
+
+                </div>
+
+                <div class="detail-item">
+
+                  <span>Payment amount</span>
+
+                  <strong>
+
+                    {{ currentPayment.amount | number:'1.2-2' }}
+
+                    {{ currentPayment.currency }}
+
+                  </strong>
+
+                </div>
+
+                @if (currentPayment.transactionId) {
+
+                  <div class="detail-item">
+
+                    <span>Transaction reference</span>
+
+                    <strong>
+                      {{ currentPayment.transactionId }}
+                    </strong>
+
+                  </div>
+
+                }
+
+                @if (currentPayment.paidAt) {
+
+                  <div class="detail-item">
+
+                    <span>Payment date</span>
+
+                    <strong>
+                      {{ currentPayment.paidAt | date:'dd MMM yyyy, HH:mm' }}
+                    </strong>
+
+                  </div>
+
+                }
+
+              </div>
+
+              @if (currentPayment.paymentMethod === 'TestOnlinePayment') {
+
+                <div class="information-notice">
+
+                  <lucide-icon
+                    [img]="ShieldCheckIcon"
+                    [size]="20"
+                  ></lucide-icon>
+
+                  <p>
+                    This is a simulated payment.
+                    No real payment has been processed.
+                  </p>
+
+                </div>
+
+              } @else if (
+                currentPayment.paymentMethod === 'CashOnDelivery'
+                && currentPayment.status === 'Pending'
+              ) {
+
+                <div class="information-notice">
+
+                  <lucide-icon
+                    [img]="ClockIcon"
+                    [size]="20"
+                  ></lucide-icon>
+
+                  <p>
+                    Payment will be collected when your
+                    order is delivered.
+                  </p>
+
+                </div>
+
+              }
+
+            } @else {
+
+              <div class="information-notice">
+
+                <lucide-icon
+                  [img]="AlertCircleIcon"
+                  [size]="20"
+                ></lucide-icon>
+
+                <p>{{ paymentError() }}</p>
+
+              </div>
+
+            }
+
+          </section>
+
+        </div>
+
+        <!-- Order Summary -->
+
+        <aside class="order-summary">
+
+          <span class="eyebrow">
+            YOUR PURCHASE
+          </span>
+
+          <h2>Order summary</h2>
+
+          <p class="summary-description">
+
+            {{ currentOrder.totalQuantity }}
+
+            {{ currentOrder.totalQuantity === 1 ? 'item' : 'items' }}
+
+            in your order
+
+          </p>
+
+          <div class="divider"></div>
+
+          <div class="summary-row">
+
+            <span>Subtotal</span>
+
+            <strong>
+              {{ currentOrder.subtotal | number:'1.2-2' }} ₾
+            </strong>
+
+          </div>
+
+          <div
+            class="summary-row"
+            [class.discount]="currentOrder.discountAmount > 0"
+          >
+
+            <span>Discount</span>
+
+            <strong>
+
+              @if (currentOrder.discountAmount > 0) {
+                -
+              }
+
+              {{ currentOrder.discountAmount | number:'1.2-2' }} ₾
+
+            </strong>
+
+          </div>
+
+          <div class="summary-row">
+
+            <span>Delivery</span>
+
+            <strong>
+              {{ currentOrder.deliveryFee | number:'1.2-2' }} ₾
+            </strong>
+
+          </div>
+
+          @if (currentOrder.taxAmount > 0) {
+
+            <div class="summary-row">
+
+              <span>Tax</span>
+
+              <strong>
+                {{ currentOrder.taxAmount | number:'1.2-2' }} ₾
+              </strong>
+
+            </div>
+
+          }
+
+          <div class="divider"></div>
+
+          <div class="summary-total">
+
+            <span>Total amount</span>
+
+            <strong>
+              {{ currentOrder.totalAmount | number:'1.2-2' }} ₾
+            </strong>
+
+          </div>
+
+          <div class="summary-actions">
+
+            <a
+              routerLink="/account/orders"
+              class="button button-primary"
+            >
+
+              <span>View my orders</span>
+
+              <lucide-icon
+                [img]="ArrowRightIcon"
+                [size]="19"
+              ></lucide-icon>
+
+            </a>
+
+            <a
+              routerLink="/catalog"
+              class="button button-outline"
+            >
+
+              <span>Continue shopping</span>
+
+              <lucide-icon
+                [img]="ShoppingBagIcon"
+                [size]="19"
+              ></lucide-icon>
+
+            </a>
+
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="summary-notice">
+
+            <lucide-icon
+              [img]="ShieldCheckIcon"
+              [size]="25"
+              [strokeWidth]="1.3"
+            ></lucide-icon>
+
+            <div>
+
+              <strong>Order saved securely</strong>
+
+              <p>
+                Your order information is linked to
+                your DMD Studios account.
+              </p>
+
+            </div>
+
+          </div>
+
+        </aside>
+
+      </div>
+
+      <!-- Bottom Message -->
+
+      <div class="bottom-message">
+
+        <span class="eyebrow">
+          DESIGNED FOR LIVING
+        </span>
+
+        <h2>
+          Beautiful spaces begin
+          <em>with thoughtful choices.</em>
+        </h2>
+
+        <a routerLink="/">
+
+          <lucide-icon
+            [img]="ArrowLeftIcon"
+            [size]="17"
+          ></lucide-icon>
+
+          Back to homepage
+
+        </a>
+
+      </div>
+
+    }
+
+  </div>
+
+</section>

@@ -1,0 +1,200 @@
+<article class="product-card">
+
+  <div class="product-visual">
+
+    <!-- Product image -->
+
+    <a
+      class="product-image-link"
+      [routerLink]="['/products', product().slug]"
+    >
+
+      <img
+        [src]="getProductImage()"
+        [alt]="product().name"
+        class="product-image"
+        loading="lazy"
+        (error)="handleImageError($event)"
+      />
+
+      <div class="product-image-overlay"></div>
+
+    </a>
+
+    <!-- Product badges -->
+
+    <div class="product-badges">
+
+      @if (product().hasDiscount) {
+
+        <span class="product-badge sale-badge">
+
+          -{{ product().discountPercentage | number:'1.0-2' }}%
+
+        </span>
+
+      } @else if (product().isFeatured) {
+
+        <span class="product-badge featured-badge">
+
+          DMD Selection
+
+        </span>
+
+      }
+
+    </div>
+
+    <!-- Wishlist -->
+
+    <button
+      type="button"
+      class="wishlist-button"
+      [class.is-active]="isWishlisted()"
+      [class.is-loading]="isWishlistBusy()"
+      [disabled]="isWishlistBusy()"
+      [attr.aria-busy]="isWishlistBusy()"
+      [attr.aria-pressed]="isWishlisted()"
+      [attr.aria-label]="
+        isWishlisted()
+          ? 'Remove from wishlist'
+          : 'Add to wishlist'
+      "
+      [title]="
+        isWishlisted()
+          ? 'Remove from wishlist'
+          : 'Add to wishlist'
+      "
+      (click)="toggleWishlist($event)"
+    >
+
+      <lucide-icon
+        [img]="HeartIcon"
+        [size]="21"
+        [strokeWidth]="1.5"
+        [class.heart-filled]="isWishlisted()"
+      ></lucide-icon>
+
+    </button>
+
+    <!-- Product details action -->
+
+    <a
+      class="quick-view"
+      [routerLink]="['/products', product().slug]"
+    >
+
+      <lucide-icon
+        [img]="ShoppingBagIcon"
+        [size]="18"
+        [strokeWidth]="1.5"
+      ></lucide-icon>
+
+      <span>Discover product</span>
+
+      <lucide-icon
+        [img]="ArrowIcon"
+        [size]="18"
+        [strokeWidth]="1.5"
+      ></lucide-icon>
+
+    </a>
+
+  </div>
+
+  <!-- Product information -->
+
+  <div class="product-content">
+
+    <div class="product-meta">
+
+      <span class="product-category">
+
+        {{ product().categoryName }}
+
+      </span>
+
+      @if (product().brandName) {
+
+        <span class="product-brand">
+
+          {{ product().brandName }}
+
+        </span>
+
+      }
+
+    </div>
+
+    <a
+      class="product-name-link"
+      [routerLink]="['/products', product().slug]"
+    >
+
+      <h3 class="product-name">
+
+        {{ product().name }}
+
+      </h3>
+
+    </a>
+
+    <div class="product-bottom">
+
+      <div class="product-prices">
+
+        @if (product().hasDiscount) {
+
+          <span class="current-price discounted-price">
+
+            {{ product().finalPrice | number:'1.2-2' }} ₾
+
+          </span>
+
+          <span class="original-price">
+
+            {{ product().price | number:'1.2-2' }} ₾
+
+          </span>
+
+        } @else {
+
+          <span class="current-price">
+
+            {{ product().price | number:'1.2-2' }} ₾
+
+          </span>
+
+        }
+
+      </div>
+
+      @if (product().hexCode) {
+
+        <span
+          class="product-color"
+          [style.background-color]="product().hexCode"
+          [attr.title]="product().colorName"
+          [attr.aria-label]="product().colorName"
+          role="img"
+        ></span>
+
+      }
+
+    </div>
+
+    <!-- Wishlist error -->
+
+    @if (wishlistError()) {
+
+      <p class="wishlist-error" role="alert">
+
+        {{ wishlistError() }}
+
+      </p>
+
+    }
+
+  </div>
+
+</article>

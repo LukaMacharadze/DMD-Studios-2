@@ -1,0 +1,1093 @@
+<section class="catalog-page">
+  <div class="container">
+
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+
+      <lucide-icon
+        [img]="ChevronRightIcon"
+        [size]="14"
+        [strokeWidth]="1.5"
+      ></lucide-icon>
+
+      <span aria-current="page">Shop</span>
+    </nav>
+
+    <!-- Catalog heading -->
+    <div class="catalog-heading">
+
+      <span class="catalog-eyebrow">
+        <span class="eyebrow-line"></span>
+        {{ pageContent.label }}
+        <span class="eyebrow-line"></span>
+      </span>
+
+      <h1 class="catalog-title">
+        {{ pageContent.title }}
+        <em>{{ pageContent.accentTitle }}</em>
+      </h1>
+
+      <p class="catalog-description">
+        {{ pageContent.description }}
+      </p>
+
+    </div>
+
+    <!-- Catalog layout -->
+    <div class="catalog-layout">
+
+      <!-- Mobile filter backdrop -->
+      @if (isMobileFiltersOpen()) {
+
+        <div
+          class="mobile-filter-backdrop"
+          aria-hidden="true"
+          (click)="closeMobileFilters()"
+        ></div>
+
+      }
+
+      <!-- Filters sidebar / Mobile drawer -->
+      <aside
+        id="catalog-filters"
+        class="catalog-sidebar"
+        [class.mobile-open]="isMobileFiltersOpen()"
+        [attr.role]="isMobileFiltersOpen() ? 'dialog' : null"
+        [attr.aria-modal]="isMobileFiltersOpen() ? 'true' : null"
+        aria-labelledby="catalog-filters-title"
+      >
+
+        <!-- Sidebar header -->
+        <div class="sidebar-heading">
+
+          <h2 id="catalog-filters-title">
+            Filters
+
+            @if (hasActiveFilters()) {
+              <span class="sidebar-filter-count">
+                {{ activeFilterCount() }}
+              </span>
+            }
+
+          </h2>
+
+          <lucide-icon
+            class="desktop-filter-icon"
+            [img]="FiltersIcon"
+            [size]="20"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+
+          <button
+            type="button"
+            class="mobile-filter-close"
+            aria-label="Close filters"
+            (click)="closeMobileFilters()"
+          >
+            <lucide-icon
+              [img]="CloseIcon"
+              [size]="24"
+              [strokeWidth]="1.5"
+            ></lucide-icon>
+          </button>
+
+        </div>
+
+        <!-- Scrollable filter content -->
+        <div class="sidebar-scroll-content">
+
+          <!-- Category navigation -->
+          <div class="category-filter">
+
+            <button
+              type="button"
+              class="filter-section category-section-toggle"
+              [attr.aria-expanded]="isCategoriesExpanded()"
+              (click)="toggleCategoriesSection()"
+            >
+              <h3>Categories</h3>
+
+              <lucide-icon
+                [img]="ChevronDownIcon"
+                [size]="16"
+                [class.rotated]="isCategoriesExpanded()"
+              ></lucide-icon>
+            </button>
+
+            @if (isCategoriesExpanded()) {
+
+              <div class="category-content">
+
+                @if (isCategoriesLoading()) {
+
+                  <div class="category-loading">
+
+                    @for (item of [1, 2, 3, 4]; track item) {
+                      <div class="category-skeleton"></div>
+                    }
+
+                  </div>
+
+                } @else if (categoriesError()) {
+
+                  <div class="category-error">
+
+                    <p>{{ categoriesError() }}</p>
+
+                    <button
+                      type="button"
+                      (click)="loadCategories()"
+                    >
+                      Try again
+                    </button>
+
+                  </div>
+
+                } @else {
+
+                  <button
+                    type="button"
+                    class="category-all"
+                    [class.selected]="selectedCategoryId() === null"
+                    [attr.aria-pressed]="selectedCategoryId() === null"
+                    (click)="selectCategory(null)"
+                  >
+                    All products
+                  </button>
+
+                  <div class="category-tree">
+
+                    @for (category of categories(); track category.id) {
+
+                      <div class="category-group">
+
+                        <div class="category-parent">
+
+                          <button
+                            type="button"
+                            class="category-name"
+                            [class.selected]="selectedCategoryId() === category.id"
+                            [attr.aria-pressed]="selectedCategoryId() === category.id"
+                            (click)="selectCategory(category.id)"
+                          >
+                            {{ category.name }}
+                          </button>
+
+                          @if (category.children.length > 0) {
+
+                            <button
+                              type="button"
+                              class="category-expand"
+                              [attr.aria-label]="'Toggle ' + category.name"
+                              [attr.aria-expanded]="isCategoryExpanded(category.id)"
+                              (click)="toggleCategory(category.id)"
+                            >
+
+                              <lucide-icon
+                                [img]="ChevronRightIcon"
+                                [size]="16"
+                                [class.rotated]="isCategoryExpanded(category.id)"
+                              ></lucide-icon>
+
+                            </button>
+
+                          }
+
+                        </div>
+
+                        @if (isCategoryExpanded(category.id)) {
+
+                          <div class="category-children">
+
+                            @for (child of category.children; track child.id) {
+
+                              @if (child.isActive) {
+
+                                <button
+                                  type="button"
+                                  class="category-child"
+                                  [class.selected]="selectedCategoryId() === child.id"
+                                  [attr.aria-pressed]="selectedCategoryId() === child.id"
+                                  (click)="selectCategory(child.id)"
+                                >
+                                  {{ child.name }}
+                                </button>
+
+                              }
+
+                            }
+
+                          </div>
+
+                        }
+
+                      </div>
+
+                    } @empty {
+
+                      <p class="category-empty">
+                        No categories available.
+                      </p>
+
+                    }
+
+                  </div>
+
+                }
+
+              </div>
+
+            }
+
+          </div>
+
+          <!-- Price filter -->
+          <div class="filter-group">
+
+            <button
+              type="button"
+              class="filter-section filter-toggle"
+              [attr.aria-expanded]="isFilterExpanded('price')"
+              (click)="toggleFilterSection('price')"
+            >
+              <h3>Price range</h3>
+
+              <lucide-icon
+                [img]="ChevronDownIcon"
+                [size]="16"
+                [class.rotated]="isFilterExpanded('price')"
+              ></lucide-icon>
+            </button>
+
+            @if (isFilterExpanded('price')) {
+
+              <div class="filter-content">
+
+                <div class="price-inputs">
+
+                  <div class="price-field">
+
+                    <label for="min-price">Min price</label>
+
+                    <div class="price-input-wrapper">
+
+                      <span>₾</span>
+
+                      <input
+                        id="min-price"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="0"
+                        [value]="minPrice() ?? ''"
+                        [attr.aria-invalid]="priceError() ? 'true' : null"
+                        (input)="setMinPrice($any($event.target).value)"
+                      />
+
+                    </div>
+
+                  </div>
+
+                  <span class="price-separator">—</span>
+
+                  <div class="price-field">
+
+                    <label for="max-price">Max price</label>
+
+                    <div class="price-input-wrapper">
+
+                      <span>₾</span>
+
+                      <input
+                        id="max-price"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="Any"
+                        [value]="maxPrice() ?? ''"
+                        [attr.aria-invalid]="priceError() ? 'true' : null"
+                        (input)="setMaxPrice($any($event.target).value)"
+                      />
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+                @if (priceError()) {
+
+                  <p class="filter-error" role="alert">
+                    {{ priceError() }}
+                  </p>
+
+                }
+
+              </div>
+
+            }
+
+          </div>
+
+          <!-- Filter loading and error states -->
+          @if (isFiltersLoading()) {
+
+            <div class="filter-loading">
+
+              @for (item of [1, 2, 3]; track item) {
+                <div class="filter-skeleton"></div>
+              }
+
+            </div>
+
+          } @else if (filtersError()) {
+
+            <div class="filter-error-state">
+
+              <p>{{ filtersError() }}</p>
+
+              <button
+                type="button"
+                class="filter-retry-button"
+                (click)="loadFilters()"
+              >
+                Try again
+              </button>
+
+            </div>
+
+          } @else {
+
+            <!-- Brand filter -->
+            <div class="filter-group">
+
+              <button
+                type="button"
+                class="filter-section filter-toggle"
+                [attr.aria-expanded]="isFilterExpanded('brands')"
+                (click)="toggleFilterSection('brands')"
+              >
+                <h3>Brands</h3>
+
+                <lucide-icon
+                  [img]="ChevronDownIcon"
+                  [size]="16"
+                  [class.rotated]="isFilterExpanded('brands')"
+                ></lucide-icon>
+              </button>
+
+              @if (isFilterExpanded('brands')) {
+
+                <div class="filter-content filter-options">
+
+                  @for (brand of brands(); track brand.id) {
+
+                    <button
+                      type="button"
+                      class="filter-option"
+                      [class.selected]="selectedBrandId() === brand.id"
+                      [attr.aria-pressed]="selectedBrandId() === brand.id"
+                      (click)="selectBrand(brand.id)"
+                    >
+
+                      <span class="filter-checkbox"></span>
+
+                      <span>{{ brand.name }}</span>
+
+                    </button>
+
+                  } @empty {
+
+                    <p class="filter-empty">
+                      No brands available.
+                    </p>
+
+                  }
+
+                </div>
+
+              }
+
+            </div>
+
+            <!-- Material filter -->
+            <div class="filter-group">
+
+              <button
+                type="button"
+                class="filter-section filter-toggle"
+                [attr.aria-expanded]="isFilterExpanded('materials')"
+                (click)="toggleFilterSection('materials')"
+              >
+                <h3>Materials</h3>
+
+                <lucide-icon
+                  [img]="ChevronDownIcon"
+                  [size]="16"
+                  [class.rotated]="isFilterExpanded('materials')"
+                ></lucide-icon>
+              </button>
+
+              @if (isFilterExpanded('materials')) {
+
+                <div class="filter-content filter-options">
+
+                  @for (material of materials(); track material.id) {
+
+                    <button
+                      type="button"
+                      class="filter-option"
+                      [class.selected]="selectedMaterialId() === material.id"
+                      [attr.aria-pressed]="selectedMaterialId() === material.id"
+                      (click)="selectMaterial(material.id)"
+                    >
+
+                      <span class="filter-checkbox"></span>
+
+                      <span>{{ material.name }}</span>
+
+                    </button>
+
+                  } @empty {
+
+                    <p class="filter-empty">
+                      No materials available.
+                    </p>
+
+                  }
+
+                </div>
+
+              }
+
+            </div>
+
+            <!-- Color filter -->
+            <div class="filter-group">
+
+              <button
+                type="button"
+                class="filter-section filter-toggle"
+                [attr.aria-expanded]="isFilterExpanded('colors')"
+                (click)="toggleFilterSection('colors')"
+              >
+                <h3>Colors</h3>
+
+                <lucide-icon
+                  [img]="ChevronDownIcon"
+                  [size]="16"
+                  [class.rotated]="isFilterExpanded('colors')"
+                ></lucide-icon>
+              </button>
+
+              @if (isFilterExpanded('colors')) {
+
+                <div class="filter-content">
+
+                  <div class="color-options">
+
+                    @for (color of colors(); track color.id) {
+
+                      <button
+                        type="button"
+                        class="color-option"
+                        [class.selected]="selectedColorId() === color.id"
+                        [attr.aria-pressed]="selectedColorId() === color.id"
+                        [attr.aria-label]="color.name"
+                        [title]="color.name"
+                        (click)="selectColor(color.id)"
+                      >
+
+                        <span class="color-swatch">
+
+                          <span
+                            class="color-preview"
+                            [style.background-color]="color.hexCode"
+                          ></span>
+
+                        </span>
+
+                        <span class="color-name">
+                          {{ color.name }}
+                        </span>
+
+                      </button>
+
+                    } @empty {
+
+                      <p class="filter-empty">
+                        No colors available.
+                      </p>
+
+                    }
+
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- Sidebar footer -->
+        <div class="sidebar-footer">
+
+          <!-- Clear filters -->
+          <button
+            type="button"
+            class="clear-filters-button"
+            [disabled]="!hasActiveFilters()"
+            (click)="clearFilters()"
+          >
+            Clear all filters
+
+            @if (hasActiveFilters()) {
+              ({{ activeFilterCount() }})
+            }
+
+          </button>
+
+          <!-- Mobile show results button -->
+          <button
+            type="button"
+            class="mobile-show-products-button"
+            [disabled]="isProductsLoading() || !!priceError()"
+            (click)="closeMobileFilters()"
+          >
+
+            @if (priceError()) {
+
+              <span>Invalid price range</span>
+
+            } @else if (isProductsLoading()) {
+
+              <span
+                class="mobile-results-spinner"
+                aria-hidden="true"
+              ></span>
+
+              <span>Loading products...</span>
+
+            } @else if (productsError()) {
+
+              <span>View results</span>
+
+            } @else {
+
+              <span>
+                Show {{ totalProducts() }}
+                {{ totalProducts() === 1 ? 'product' : 'products' }}
+              </span>
+
+              <lucide-icon
+                [img]="ChevronRightIcon"
+                [size]="18"
+                [strokeWidth]="1.5"
+              ></lucide-icon>
+
+            }
+
+          </button>
+
+        </div>
+
+      </aside>
+
+      <!-- Catalog main content -->
+      <div
+        class="catalog-content"
+        [attr.inert]="isMobileFiltersOpen() ? '' : null"
+      >
+
+        <!-- Product search -->
+        <div class="catalog-search">
+
+          <lucide-icon
+            [img]="SearchIcon"
+            [size]="20"
+            class="search-icon"
+          ></lucide-icon>
+
+          <input
+            type="search"
+            placeholder="Search furniture..."
+            aria-label="Search furniture"
+            autocomplete="off"
+            [value]="searchTerm()"
+            (input)="setSearchTerm($any($event.target).value)"
+            (keydown.escape)="clearSearch()"
+          />
+
+          @if (isProductsLoading()) {
+
+            <span
+              class="search-spinner"
+              role="status"
+              aria-label="Searching products"
+            ></span>
+
+          }
+
+          @if (hasSearchTerm()) {
+
+            <button
+              type="button"
+              class="search-clear-button"
+              aria-label="Clear search"
+              title="Clear search"
+              (click)="clearSearch()"
+            >
+
+              <lucide-icon
+                [img]="CloseIcon"
+                [size]="18"
+              ></lucide-icon>
+
+            </button>
+
+          }
+
+        </div>
+
+        <!-- Catalog toolbar -->
+        <div class="catalog-toolbar">
+
+          <div class="toolbar-left">
+
+            <!-- Mobile filters trigger -->
+            <button
+              type="button"
+              class="mobile-filters-button"
+              aria-controls="catalog-filters"
+              aria-haspopup="dialog"
+              [attr.aria-expanded]="isMobileFiltersOpen()"
+              [class.has-active-filters]="hasActiveFilters()"
+              (click)="openMobileFilters()"
+            >
+
+              <lucide-icon
+                [img]="FiltersIcon"
+                [size]="18"
+              ></lucide-icon>
+
+              <span>Filters</span>
+
+              @if (hasActiveFilters()) {
+
+                <span class="mobile-filter-count">
+                  {{ activeFilterCount() }}
+                </span>
+
+              }
+
+            </button>
+
+            <span
+              class="product-count"
+              aria-live="polite"
+            >
+
+              @if (priceError()) {
+
+                Invalid price range
+
+              } @else if (isProductsLoading()) {
+
+                Loading products...
+
+              } @else if (productsError()) {
+
+                Unable to load products
+
+              } @else {
+
+                {{ totalProducts() }}
+                {{ totalProducts() === 1 ? 'product' : 'products' }}
+
+                @if (hasSearchTerm()) {
+                  found
+                }
+
+              }
+
+            </span>
+
+          </div>
+
+          <div class="toolbar-right">
+
+            <!-- Product sorting -->
+            <div class="sort-control">
+
+              <label for="catalog-sort">
+                Sort by:
+              </label>
+
+              <div class="sort-select-wrapper">
+
+                <select
+                  id="catalog-sort"
+                  class="sort-select"
+                  aria-label="Sort products"
+                  [value]="selectedSort()"
+                  (change)="setSortOption($any($event.target).value)"
+                >
+
+                  @for (option of sortOptions; track option.value) {
+
+                    <option [value]="option.value">
+                      {{ option.label }}
+                    </option>
+
+                  }
+
+                </select>
+
+                <lucide-icon
+                  [img]="ChevronDownIcon"
+                  [size]="16"
+                  class="sort-chevron"
+                  aria-hidden="true"
+                ></lucide-icon>
+
+              </div>
+
+            </div>
+
+            <!-- Grid indicator -->
+            <div class="grid-indicator">
+
+              <lucide-icon
+                [img]="GridIcon"
+                [size]="20"
+                [strokeWidth]="1.5"
+              ></lucide-icon>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Catalog results -->
+        <div
+          class="catalog-results"
+          [attr.aria-busy]="isProductsLoading()"
+        >
+
+          <!-- Invalid price state -->
+          @if (priceError()) {
+
+            <div
+              class="catalog-state catalog-invalid-state"
+              role="alert"
+            >
+
+              <div class="catalog-state-icon">
+
+                <lucide-icon
+                  [img]="ErrorIcon"
+                  [size]="36"
+                  [strokeWidth]="1.25"
+                  aria-hidden="true"
+                ></lucide-icon>
+
+              </div>
+
+              <span class="catalog-state-eyebrow">
+                CHECK YOUR FILTERS
+              </span>
+
+              <h2 class="catalog-state-title">
+                Invalid price range
+              </h2>
+
+              <p class="catalog-state-description">
+                {{ priceError() }}
+              </p>
+
+              <button
+                type="button"
+                class="catalog-state-button secondary"
+                (click)="clearFilters()"
+              >
+
+                <lucide-icon
+                  [img]="RefreshIcon"
+                  [size]="17"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+                <span>Clear filters</span>
+
+              </button>
+
+            </div>
+
+          <!-- Loading state -->
+          } @else if (isProductsLoading()) {
+
+            <div
+              class="product-grid product-loading-grid"
+              aria-hidden="true"
+            >
+
+              @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+
+                <div class="product-placeholder">
+
+                  <div class="placeholder-image"></div>
+
+                  <div class="placeholder-category"></div>
+
+                  <div class="placeholder-title"></div>
+
+                  <div class="placeholder-price"></div>
+
+                </div>
+
+              }
+
+            </div>
+
+          <!-- Error state -->
+          } @else if (isErrorState()) {
+
+            <div
+              class="catalog-state catalog-error-state"
+              role="alert"
+            >
+
+              <div class="catalog-state-icon">
+
+                <lucide-icon
+                  [img]="ErrorIcon"
+                  [size]="36"
+                  [strokeWidth]="1.25"
+                  aria-hidden="true"
+                ></lucide-icon>
+
+              </div>
+
+              <span class="catalog-state-eyebrow">
+                TEMPORARILY UNAVAILABLE
+              </span>
+
+              <h2 class="catalog-state-title">
+                Something went wrong
+              </h2>
+
+              <p class="catalog-state-description">
+                {{ productsError() }}
+              </p>
+
+              <button
+                type="button"
+                class="catalog-state-button secondary"
+                (click)="retryProducts()"
+              >
+
+                <lucide-icon
+                  [img]="RefreshIcon"
+                  [size]="17"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+                <span>Try again</span>
+
+              </button>
+
+            </div>
+
+          <!-- Empty state -->
+          } @else if (isEmptyState()) {
+
+            <div
+              class="catalog-state catalog-empty-state"
+              role="status"
+            >
+
+              <div class="catalog-state-icon">
+
+                <lucide-icon
+                  [img]="SearchXIcon"
+                  [size]="36"
+                  [strokeWidth]="1.25"
+                  aria-hidden="true"
+                ></lucide-icon>
+
+              </div>
+
+              <span class="catalog-state-eyebrow">
+                THE DMD COLLECTION
+              </span>
+
+              <h2 class="catalog-state-title">
+                No products found
+              </h2>
+
+              @if (hasSearchTerm()) {
+
+                <p class="catalog-state-description">
+
+                  We couldn't find any products matching
+                  <strong>“{{ searchTerm().trim() }}”</strong>.
+
+                  Try a different search or adjust your filters.
+
+                </p>
+
+              } @else if (hasActiveFilters()) {
+
+                <p class="catalog-state-description">
+
+                  No products match your selected filters.
+                  Try adjusting your selection to discover more
+                  of our collection.
+
+                </p>
+
+              } @else {
+
+                <p class="catalog-state-description">
+
+                  There are currently no products available
+                  in our collection. Please check back later.
+
+                </p>
+
+              }
+
+              <button
+                type="button"
+                class="catalog-state-button primary"
+                (click)="resetCatalog()"
+              >
+
+                <lucide-icon
+                  [img]="RefreshIcon"
+                  [size]="17"
+                  [strokeWidth]="1.5"
+                ></lucide-icon>
+
+                <span>Reset search &amp; filters</span>
+
+              </button>
+
+            </div>
+
+          <!-- Product grid -->
+          } @else {
+
+            <div class="product-grid">
+
+              @for (product of products(); track product.id) {
+
+                <app-product-card
+                  [product]="product"
+                ></app-product-card>
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- Catalog pagination -->
+        @if (
+          !isProductsLoading() &&
+          !productsError() &&
+          !priceError() &&
+          totalProducts() > 0
+        ) {
+
+          <div class="catalog-pagination">
+
+            @if (totalPages() > 1) {
+
+              <nav
+                class="pagination-controls"
+                aria-label="Product pagination"
+              >
+
+                <!-- Previous page -->
+                <button
+                  type="button"
+                  class="pagination-button pagination-arrow"
+                  aria-label="Previous page"
+                  [disabled]="!hasPreviousPage()"
+                  (click)="goToPreviousPage()"
+                >
+
+                  <lucide-icon
+                    [img]="ChevronLeftIcon"
+                    [size]="18"
+                  ></lucide-icon>
+
+                </button>
+
+                <!-- Page numbers -->
+                @for (page of visiblePages(); track page) {
+
+                  <button
+                    type="button"
+                    class="pagination-button"
+                    [class.active]="currentPage() === page"
+                    [attr.aria-current]="
+                      currentPage() === page ? 'page' : null
+                    "
+                    [attr.aria-label]="'Page ' + page"
+                    (click)="goToPage(page)"
+                  >
+                    {{ page }}
+                  </button>
+
+                }
+
+                <!-- Next page -->
+                <button
+                  type="button"
+                  class="pagination-button pagination-arrow"
+                  aria-label="Next page"
+                  [disabled]="!hasNextPage()"
+                  (click)="goToNextPage()"
+                >
+
+                  <lucide-icon
+                    [img]="ChevronRightIcon"
+                    [size]="18"
+                  ></lucide-icon>
+
+                </button>
+
+              </nav>
+
+            }
+
+            <!-- Pagination information -->
+            <p
+              class="pagination-info"
+              aria-live="polite"
+            >
+              Showing {{ firstVisibleProduct() }}–{{ lastVisibleProduct() }}
+              of {{ totalProducts() }} products
+            </p>
+
+          </div>
+
+        }
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

@@ -1,0 +1,842 @@
+<section class="products-page">
+
+  <header class="page-heading">
+
+    <div>
+      <span class="eyebrow">CATALOG</span>
+      <h1>Products</h1>
+      <p>Manage your store product catalog.</p>
+    </div>
+
+    <button
+      class="btn primary"
+      [disabled]="isSaving() || isLoadingEditor() || isLoadingLookups()"
+      (click)="openCreate()"
+    >
+      + Add product
+    </button>
+
+  </header>
+
+  @if (errorMessage()) {
+    <div class="message error">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="message success">
+      {{ successMessage() }}
+    </div>
+  }
+
+  <!-- Product Editor -->
+
+  @if (formOpen()) {
+
+    <section class="panel editor">
+
+      <div class="panel-heading">
+
+        <div>
+          <h2>
+            {{ selectedProduct() ? 'Edit product' : 'Create product' }}
+          </h2>
+          <p>Manage product information and availability.</p>
+        </div>
+
+        <button
+          class="btn"
+          [disabled]="isSaving() || isLoadingEditor()"
+          (click)="closeForm()"
+        >
+          Close
+        </button>
+
+      </div>
+
+      <form (ngSubmit)="saveProduct()">
+
+        <div class="form-grid">
+
+          <label>
+            Product name *
+            <input
+              name="productName"
+              [(ngModel)]="form.name"
+              required
+            />
+          </label>
+
+          <label>
+            SKU *
+            <input
+              name="sku"
+              [(ngModel)]="form.sku"
+              required
+            />
+          </label>
+
+          <label>
+
+            Slug *
+
+            <div class="input-group">
+
+              <input
+                name="slug"
+                [(ngModel)]="form.slug"
+                required
+              />
+
+              <button
+                type="button"
+                class="btn"
+                (click)="generateSlug()"
+              >
+                Generate
+              </button>
+
+            </div>
+
+          </label>
+
+          <label>
+            Price (GEL) *
+            <input
+              type="number"
+              name="price"
+              min="0.01"
+              step="0.01"
+              [(ngModel)]="form.price"
+              required
+            />
+          </label>
+
+          <label>
+
+            Category *
+
+            <select
+              name="category"
+              [(ngModel)]="form.categoryId"
+              required
+            >
+
+              <option [ngValue]="0">
+                Select category
+              </option>
+
+              @for (category of categories(); track category.id) {
+
+                <option [ngValue]="category.id">
+                  {{ category.name }}
+                </option>
+
+              }
+
+            </select>
+
+          </label>
+
+          <label>
+
+            Brand
+
+            <select
+              name="brand"
+              [(ngModel)]="form.brandId"
+            >
+
+              <option [ngValue]="null">None</option>
+
+              @for (brand of brands(); track brand.id) {
+
+                <option [ngValue]="brand.id">
+                  {{ brand.name }}
+                </option>
+
+              }
+
+            </select>
+
+          </label>
+
+          <label>
+
+            Material
+
+            <select
+              name="material"
+              [(ngModel)]="form.materialId"
+            >
+
+              <option [ngValue]="null">None</option>
+
+              @for (material of materials(); track material.id) {
+
+                <option [ngValue]="material.id">
+                  {{ material.name }}
+                </option>
+
+              }
+
+            </select>
+
+          </label>
+
+          <label>
+
+            Color
+
+            <select
+              name="color"
+              [(ngModel)]="form.colorId"
+            >
+
+              <option [ngValue]="null">None</option>
+
+              @for (color of colors(); track color.id) {
+
+                <option [ngValue]="color.id">
+                  {{ color.name }}
+                </option>
+
+              }
+
+            </select>
+
+          </label>
+
+          <label class="full-width">
+
+            Description *
+
+            <textarea
+              name="description"
+              rows="5"
+              [(ngModel)]="form.description"
+              required
+            ></textarea>
+
+          </label>
+
+        </div>
+
+        <div class="checkbox-row">
+
+          <label class="checkbox">
+
+            <input
+              type="checkbox"
+              name="isActive"
+              [(ngModel)]="form.isActive"
+            />
+
+            Active product
+
+          </label>
+
+          <label class="checkbox">
+
+            <input
+              type="checkbox"
+              name="isFeatured"
+              [(ngModel)]="form.isFeatured"
+            />
+
+            Featured product
+
+          </label>
+
+        </div>
+
+        <button
+          type="submit"
+          class="btn primary"
+          [disabled]="isSaving() || isLoadingEditor()"
+        >
+
+          {{ isSaving() ? 'Saving...' : 'Save product' }}
+
+        </button>
+
+      </form>
+
+      <!-- Images & Specifications -->
+
+      @if (selectedProduct(); as product) {
+
+        <div class="editor-section">
+
+          <h2>Product images</h2>
+
+          <p>Upload and manage product photographs.</p>
+
+          <div class="images-grid">
+
+            @for (image of product.images; track image.id) {
+
+              <article class="image-card">
+
+                <img
+                  [src]="getImageUrl(image.imageUrl)"
+                  [alt]="image.altText || product.name"
+                />
+
+                <div class="image-card-body">
+
+                  @if (image.isPrimary) {
+
+                    <span class="status active">
+                      Primary
+                    </span>
+
+                  }
+
+                  <span class="muted">
+                    Order: {{ image.sortOrder }}
+                  </span>
+
+                  <div class="actions">
+
+                    <button
+                      class="btn small"
+                      [disabled]="isSaving() || isLoadingEditor()"
+                      (click)="editImage(image)"
+                    >
+                      Edit
+                    </button>
+
+                    @if (!image.isPrimary) {
+
+                      <button
+                        class="btn small"
+                        [disabled]="isSaving() || isLoadingEditor()"
+                        (click)="setPrimaryImage(image)"
+                      >
+                        Set primary
+                      </button>
+
+                    }
+
+                    <button
+                      class="btn small danger"
+                      [disabled]="isSaving() || isLoadingEditor()"
+                      (click)="deleteImage(image)"
+                    >
+                      Delete
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </article>
+
+            } @empty {
+
+              <p class="muted">No product images yet.</p>
+
+            }
+
+          </div>
+
+          <div class="sub-form">
+
+            <h3>
+              {{ editingImageId !== null ? 'Edit image' : 'Upload image' }}
+            </h3>
+
+            <div class="form-grid">
+
+              @if (editingImageId === null) {
+
+                <label class="full-width">
+
+                  Image file
+
+                  <input
+                    #fileInput
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    (change)="onFileSelected($event)"
+                  />
+
+                </label>
+
+              }
+
+              <label>
+
+                Alt text
+
+                <input [(ngModel)]="imageAltText" />
+
+              </label>
+
+              <label>
+
+                Sort order
+
+                <input
+                  type="number"
+                  min="0"
+                  [(ngModel)]="imageSortOrder"
+                />
+
+              </label>
+
+              <label class="checkbox">
+
+                <input
+                  type="checkbox"
+                  [(ngModel)]="imageIsPrimary"
+                />
+
+                Primary image
+
+              </label>
+
+            </div>
+
+            <div class="actions">
+
+              <button
+                class="btn primary"
+                [disabled]="isSaving() || isLoadingEditor()"
+                (click)="saveImage()"
+              >
+                {{ editingImageId !== null ? 'Save image' : 'Upload image' }}
+              </button>
+
+              <button
+                class="btn"
+                [disabled]="isSaving()"
+                (click)="resetImageForm()"
+              >
+                Reset
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Specifications -->
+
+        <div class="editor-section">
+
+          <h2>Product specifications</h2>
+
+          <p>Manage dimensions, weight and other product details.</p>
+
+          <div class="table-wrapper">
+
+            <table>
+
+              <thead>
+
+                <tr>
+                  <th>Name</th>
+                  <th>Value</th>
+                  <th>Unit</th>
+                  <th>Sort order</th>
+                  <th>Actions</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                @for (spec of product.specifications; track spec.id) {
+
+                  <tr>
+
+                    <td>{{ spec.name }}</td>
+                    <td>{{ spec.value }}</td>
+                    <td>{{ spec.unit || '—' }}</td>
+                    <td>{{ spec.sortOrder }}</td>
+
+                    <td>
+
+                      <div class="actions">
+
+                        <button
+                          class="btn small"
+                          [disabled]="isSaving() || isLoadingEditor()"
+                          (click)="editSpecification(spec)"
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          class="btn small danger"
+                          [disabled]="isSaving() || isLoadingEditor()"
+                          (click)="deleteSpecification(spec)"
+                        >
+                          Delete
+                        </button>
+
+                      </div>
+
+                    </td>
+
+                  </tr>
+
+                } @empty {
+
+                  <tr>
+
+                    <td colspan="5" class="empty-state">
+                      No specifications added.
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <div class="sub-form">
+
+            <h3>
+
+              {{ editingSpecificationId !== null
+                ? 'Edit specification'
+                : 'Add specification' }}
+
+            </h3>
+
+            <div class="form-grid">
+
+              <label>
+
+                Name *
+
+                <input
+                  placeholder="Width"
+                  [(ngModel)]="specificationForm.name"
+                />
+
+              </label>
+
+              <label>
+
+                Value *
+
+                <input
+                  placeholder="120"
+                  [(ngModel)]="specificationForm.value"
+                />
+
+              </label>
+
+              <label>
+
+                Unit
+
+                <input
+                  placeholder="cm"
+                  [(ngModel)]="specificationForm.unit"
+                />
+
+              </label>
+
+              <label>
+
+                Sort order
+
+                <input
+                  type="number"
+                  min="0"
+                  [(ngModel)]="specificationForm.sortOrder"
+                />
+
+              </label>
+
+            </div>
+
+            <div class="actions">
+
+              <button
+                class="btn primary"
+                [disabled]="isSaving() || isLoadingEditor()"
+                (click)="saveSpecification()"
+              >
+                Save specification
+              </button>
+
+              <button
+                class="btn"
+                [disabled]="isSaving()"
+                (click)="resetSpecificationForm()"
+              >
+                Reset
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      } @else {
+
+        <div class="notice">
+
+          Save the product first to manage its images
+          and specifications.
+
+        </div>
+
+      }
+
+    </section>
+
+  }
+
+  <!-- Product List -->
+
+  <section class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+
+        <h2>All products</h2>
+
+        <p>{{ totalCount() }} products in your catalog.</p>
+
+      </div>
+
+    </div>
+
+    <!-- Filters -->
+
+    <form
+      class="filters"
+      (ngSubmit)="applyFilters()"
+    >
+
+      <input
+        name="search"
+        placeholder="Search by product name or SKU..."
+        [(ngModel)]="search"
+      />
+
+      <select
+        name="categoryFilter"
+        [(ngModel)]="categoryFilter"
+      >
+
+        <option [ngValue]="null">All categories</option>
+
+        @for (category of categories(); track category.id) {
+
+          <option [ngValue]="category.id">
+            {{ category.name }}
+          </option>
+
+        }
+
+      </select>
+
+      <button
+        type="submit"
+        class="btn primary"
+        [disabled]="isLoading()"
+      >
+        Search
+      </button>
+
+      <button
+        type="button"
+        class="btn"
+        [disabled]="isLoading()"
+        (click)="resetFilters()"
+      >
+        Reset
+      </button>
+
+    </form>
+
+    @if (isLoading()) {
+
+      <div class="empty-state">
+        Loading products...
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table class="products-table">
+
+          <thead>
+
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Brand</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Featured</th>
+              <th>Actions</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (product of products(); track product.id) {
+
+              <tr>
+
+                <td>
+
+                  <div class="product-cell">
+
+                    @if (product.primaryImageUrl) {
+
+                      <img
+                        [src]="getImageUrl(product.primaryImageUrl)"
+                        [alt]="product.name"
+                      />
+
+                    } @else {
+
+                      <div class="image-placeholder">
+                        No image
+                      </div>
+
+                    }
+
+                    <div>
+
+                      <strong>{{ product.name }}</strong>
+
+                      <span>{{ product.sku }}</span>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+                <td>{{ product.categoryName }}</td>
+
+                <td>{{ product.brandName || '—' }}</td>
+
+                <td>
+
+                  {{ product.price | number:'1.2-2' }} ₾
+
+                </td>
+
+                <td>
+
+                  <span
+                    class="status"
+                    [class.active]="product.isActive"
+                    [class.inactive]="!product.isActive"
+                  >
+
+                    {{ product.isActive ? 'Active' : 'Inactive' }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  {{ product.isFeatured ? 'Yes' : 'No' }}
+
+                </td>
+
+                <td>
+
+                  <div class="actions">
+
+                    <button
+                      class="btn small"
+                      [disabled]="isSaving() || isLoadingEditor() || isLoadingLookups()"
+                      (click)="openEdit(product)"
+                    >
+                      Edit
+                    </button>
+
+                    @if (isAdmin()) {
+
+                      <button
+                        class="btn small danger"
+                        [disabled]="isSaving() || isLoadingEditor()"
+                        (click)="deleteProduct(product)"
+                      >
+                        Delete
+                      </button>
+
+                    }
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="7" class="empty-state">
+                  No products found.
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="pagination">
+
+        <span>
+          Page {{ pageNumber() }} of {{ totalPages() }}
+        </span>
+
+        <div class="actions">
+
+          <button
+            class="btn"
+            [disabled]="pageNumber() <= 1"
+            (click)="changePage(pageNumber() - 1)"
+          >
+            Previous
+          </button>
+
+          <button
+            class="btn"
+            [disabled]="pageNumber() >= totalPages()"
+            (click)="changePage(pageNumber() + 1)"
+          >
+            Next
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </section>
+
+</section>

@@ -1,0 +1,108 @@
+<section class="hero">
+
+  <div class="hero-layout">
+
+    <!-- Editorial content -->
+    <div class="hero-content">
+
+      <div class="hero-content-inner">
+
+        <div class="hero-eyebrow">
+          <span class="eyebrow-line"></span>
+          <span>01 / THE ART OF LIVING</span>
+        </div>
+
+        <h1 class="hero-title">
+          Spaces<br />
+          that feel<br />
+          <em>like home.</em>
+        </h1>
+
+        <p class="hero-description">
+          Thoughtfully designed furniture for the way
+          you live. Discover timeless pieces that bring
+          warmth, character and comfort to every space.
+        </p>
+
+        <a
+          routerLink="/catalog"
+          class="hero-cta"
+        >
+          Explore collection
+
+          <lucide-icon
+            [img]="ArrowIcon"
+            [size]="22"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+        </a>
+
+      </div>
+
+      <div class="hero-content-footer">
+
+        <button
+          type="button"
+          class="scroll-button"
+          aria-label="Scroll to next section"
+          (click)="scrollToNextSection()"
+        >
+          <lucide-icon
+            [img]="ScrollIcon"
+            [size]="18"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+        </button>
+
+        <span>SCROLL TO DISCOVER</span>
+
+      </div>
+
+    </div>
+
+    <!-- Hero photography -->
+    <div class="hero-visual">
+
+      <img
+        src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=1920&amp;q=85"
+        alt="Contemporary living room with thoughtfully designed furniture"
+        class="hero-image"
+        fetchpriority="high"
+      />
+
+      <div class="hero-image-overlay"></div>
+
+      <div class="hero-image-label">
+
+        <div>
+          <span class="image-label-caption">
+            THE DMD EDIT
+          </span>
+
+          <p>Contemporary Living</p>
+        </div>
+
+        <span class="image-label-number">01</span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Editorial bottom strip -->
+  <div class="hero-bottom">
+    <div class="container hero-bottom-inner">
+
+      <span>EST. IN GEORGIA</span>
+
+      <span class="hero-bottom-center">
+        Timeless design. Everyday comfort.
+      </span>
+
+      <span>DESIGNED FOR LIVING</span>
+
+    </div>
+  </div>
+
+</section>

@@ -1,0 +1,102 @@
+<section class="brand-story">
+  <div class="container">
+
+    <div class="story-layout">
+
+      <!-- Brand story content -->
+      <div class="story-content">
+
+        <span class="story-eyebrow">
+          <span class="eyebrow-line"></span>
+          {{ story.label }}
+        </span>
+
+        <h2 class="story-title">
+          {{ story.title }}
+
+          <em>{{ story.accentTitle }}</em>
+        </h2>
+
+        <div class="story-description">
+          <p>{{ story.firstParagraph }}</p>
+
+          <p>{{ story.secondParagraph }}</p>
+        </div>
+
+        <a
+          [routerLink]="story.route"
+          class="story-link"
+        >
+          <span>{{ story.buttonText }}</span>
+
+          <lucide-icon
+            [img]="ArrowIcon"
+            [size]="20"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+        </a>
+
+        <!-- Brand signature -->
+        <div class="brand-signature">
+
+          <span class="signature-logo">
+            DMD<span>.</span>
+          </span>
+
+          <span class="signature-caption">
+            DESIGNED FOR LIVING
+          </span>
+
+        </div>
+
+      </div>
+
+      <!-- Brand photography -->
+      <div class="story-visual">
+
+        <div class="story-image-wrapper">
+
+          <img
+            [src]="story.imageUrl"
+            [alt]="story.imageAlt"
+            class="story-image"
+            loading="lazy"
+          />
+
+        </div>
+
+        <div class="story-image-caption">
+
+          <span>THE DMD PHILOSOPHY</span>
+
+          <span>ESTHETICS & FUNCTIONALITY</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Brand values -->
+    <div class="brand-values">
+
+      @for (value of values; track value.number) {
+
+        <div class="brand-value">
+
+          <span class="value-number">
+            {{ value.number }}
+          </span>
+
+          <h3 class="value-title">
+            {{ value.title }}
+          </h3>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+</section>

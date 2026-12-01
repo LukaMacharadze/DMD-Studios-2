@@ -1,0 +1,874 @@
+<section class="promotions-page">
+
+  <!-- Page Heading -->
+
+  <div class="page-heading">
+
+    <div>
+      <span class="eyebrow">MANAGEMENT</span>
+      <h1>Promotions</h1>
+      <p>Manage discounts and marketing campaigns.</p>
+    </div>
+
+    <button
+      class="btn btn-primary"
+      [disabled]="busy()"
+      (click)="openCreate()">
+
+      + Add promotion
+
+    </button>
+
+  </div>
+
+  <!-- Alerts -->
+
+  @if (success()) {
+    <div class="alert alert-success">
+      {{ success() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-error">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Statistics -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <span class="stat-label">
+        Matching promotions
+      </span>
+
+      <strong class="stat-value">
+        {{ totalCount() }}
+      </strong>
+
+      <span class="stat-description">
+        Promotions matching current filters
+      </span>
+
+    </div>
+
+    <div class="stat-card">
+
+      <span class="stat-label">
+        Current page
+      </span>
+
+      <strong class="stat-value">
+        {{ totalPages() === 0 ? 0 : pageNumber() }}
+      </strong>
+
+      <span class="stat-description">
+        {{ totalPages() }} pages available
+      </span>
+
+    </div>
+
+    <div class="stat-card">
+
+      <span class="stat-label">
+        Displayed promotions
+      </span>
+
+      <strong class="stat-value">
+        {{ promotions().length }}
+      </strong>
+
+      <span class="stat-description">
+        Promotions on current page
+      </span>
+
+    </div>
+
+  </div>
+
+  <!-- Create / Edit Promotion -->
+
+  @if (showForm()) {
+
+    <div class="panel">
+
+      <div class="panel-heading">
+
+        <div>
+
+          <span class="eyebrow">
+            CAMPAIGN MANAGEMENT
+          </span>
+
+          <h2>
+
+            {{ editingId() !== null
+              ? 'Edit promotion'
+              : 'Create promotion' }}
+
+          </h2>
+
+          <p>
+            Configure discount details and campaign dates.
+          </p>
+
+        </div>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="saving()"
+          (click)="closeForm()">
+
+          Close
+
+        </button>
+
+      </div>
+
+      <form (ngSubmit)="save()">
+
+        <div class="form-grid">
+
+          <div class="field">
+
+            <label for="promotionName">
+              Promotion name *
+            </label>
+
+            <input
+              id="promotionName"
+              type="text"
+              name="name"
+              [(ngModel)]="form.name"
+              placeholder="Winter Sale"
+              required
+              [disabled]="saving()">
+
+          </div>
+
+          <div class="field">
+
+            <label for="discountPercentage">
+              Discount percentage *
+            </label>
+
+            <input
+              id="discountPercentage"
+              type="number"
+              name="discountPercentage"
+              [(ngModel)]="form.discountPercentage"
+              min="0.01"
+              max="100"
+              step="0.01"
+              required
+              [disabled]="saving()">
+
+            <span class="field-hint">
+              Enter a discount between 0.01% and 100%.
+            </span>
+
+          </div>
+
+          <div class="field full-width">
+
+            <label for="description">
+              Description
+            </label>
+
+            <textarea
+              id="description"
+              name="description"
+              [(ngModel)]="form.description"
+              placeholder="Enter promotion description..."
+              rows="4"
+              [disabled]="saving()">
+            </textarea>
+
+          </div>
+
+          <div class="field">
+
+            <label for="startDate">
+              Start date *
+            </label>
+
+            <input
+              id="startDate"
+              type="datetime-local"
+              name="startDate"
+              [(ngModel)]="form.startDate"
+              required
+              [disabled]="saving()">
+
+          </div>
+
+          <div class="field">
+
+            <label for="endDate">
+              End date *
+            </label>
+
+            <input
+              id="endDate"
+              type="datetime-local"
+              name="endDate"
+              [(ngModel)]="form.endDate"
+              required
+              [disabled]="saving()">
+
+          </div>
+
+          <div class="field full-width">
+
+            <label for="bannerUrl">
+              Banner URL
+            </label>
+
+            <input
+              id="bannerUrl"
+              type="text"
+              name="bannerUrl"
+              [(ngModel)]="form.bannerUrl"
+              placeholder="https://example.com/banner.jpg"
+              [disabled]="saving()">
+
+            <span class="field-hint">
+              Optional image URL for the promotion banner.
+            </span>
+
+          </div>
+
+          <div class="field full-width">
+
+            <label class="checkbox-field">
+
+              <input
+                type="checkbox"
+                name="isActive"
+                [(ngModel)]="form.isActive"
+                [disabled]="saving()">
+
+              <div>
+
+                <strong>Enable promotion</strong>
+
+                <span>
+                  Apply this promotion during its scheduled period.
+                </span>
+
+              </div>
+
+            </label>
+
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="busy()">
+
+            {{ saving() ? 'Saving...' : 'Save promotion' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="saving()"
+            (click)="closeForm()">
+
+            Cancel
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  }
+
+  <!-- Promotion Products Loading -->
+
+  @if (loadingProducts() && !selectedPromotion()) {
+
+    <div class="panel empty-state">
+      Loading promotion products...
+    </div>
+
+  }
+
+  <!-- Promotion Products Management -->
+
+  @if (selectedPromotion(); as promotion) {
+
+    <div class="panel">
+
+      <div class="panel-heading">
+
+        <div>
+
+          <span class="eyebrow">
+            PRODUCT MANAGEMENT
+          </span>
+
+          <h2>{{ promotion.name }}</h2>
+
+          <p>
+            Manage products included in this promotion.
+          </p>
+
+        </div>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="busy()"
+          (click)="closeProducts()">
+
+          Close
+
+        </button>
+
+      </div>
+
+      <!-- Promotion Summary -->
+
+      <div class="promotion-summary">
+
+        <div class="summary-item">
+
+          <span>Discount</span>
+
+          <strong class="discount-value">
+
+            {{ promotion.discountPercentage | number:'1.0-2' }}%
+
+          </strong>
+
+        </div>
+
+        <div class="summary-item">
+
+          <span>Assigned products</span>
+
+          <strong>
+            {{ promotion.totalProducts }}
+          </strong>
+
+        </div>
+
+        <div class="summary-item">
+
+          <span>Campaign status</span>
+
+          <strong>
+
+            <span
+              class="status"
+              [ngClass]="getStatusClass(promotion)">
+
+              {{ getPromotionStatus(promotion) }}
+
+            </span>
+
+          </strong>
+
+        </div>
+
+      </div>
+
+      <!-- Add Product -->
+
+      <div class="management-section">
+
+        <h3>Add product</h3>
+
+        <p>
+          Search and select a product to include in this campaign.
+        </p>
+
+        <div class="product-picker">
+
+          <input
+            type="search"
+            aria-label="Search available products"
+            placeholder="Search by product name or SKU..."
+            [ngModel]="productSearch()"
+            (ngModelChange)="
+              productSearch.set($event);
+              selectedProductId.set(null)
+            "
+            [disabled]="busy()">
+
+          <select
+            aria-label="Select product"
+            [ngModel]="selectedProductId()"
+            (ngModelChange)="selectedProductId.set($event)"
+            [disabled]="busy()">
+
+            <option [ngValue]="null">
+              Select product...
+            </option>
+
+            @for (product of availableProducts(); track product.id) {
+
+              <option [ngValue]="product.id">
+
+                {{ product.name }} —
+                {{ product.sku }} —
+                {{ product.price | number:'1.2-2' }} GEL
+
+                {{ !product.isActive ? '(Inactive)' : '' }}
+
+              </option>
+
+            }
+
+          </select>
+
+          <button
+            class="btn btn-primary"
+            [disabled]="busy() || selectedProductId() === null"
+            (click)="addProduct()">
+
+            + Add product
+
+          </button>
+
+        </div>
+
+        @if (availableProducts().length === 0) {
+
+          <p class="field-hint">
+            No matching products available.
+          </p>
+
+        }
+
+      </div>
+
+      <!-- Assigned Products -->
+
+      <div class="management-section">
+
+        <h3>Assigned products</h3>
+
+        <p>
+          {{ promotionProducts().length }} products in this promotion.
+        </p>
+
+        @if (loadingProducts()) {
+
+          <div class="empty-state">
+            Updating promotion products...
+          </div>
+
+        } @else {
+
+          <div class="table-wrapper">
+
+            <table>
+
+              <thead>
+
+                <tr>
+                  <th>Product</th>
+                  <th>SKU</th>
+                  <th>Original price</th>
+                  <th>Discount</th>
+                  <th>Discounted price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                @for (item of promotionProducts(); track item.id) {
+
+                  <tr>
+
+                    <td class="product-name">
+
+                      {{ item.productName }}
+
+                    </td>
+
+                    <td class="muted">
+
+                      {{ item.productSku }}
+
+                    </td>
+
+                    <td class="original-price">
+
+                      {{ item.originalPrice | number:'1.2-2' }} GEL
+
+                    </td>
+
+                    <td class="discount-value">
+
+                      {{ item.discountPercentage | number:'1.0-2' }}%
+
+                    </td>
+
+                    <td class="discounted-price">
+
+                      {{ item.discountedPrice | number:'1.2-2' }} GEL
+
+                    </td>
+
+                    <td>
+
+                      <span
+                        class="status"
+                        [class.running]="item.isProductActive"
+                        [class.disabled]="!item.isProductActive">
+
+                        {{ item.isProductActive
+                          ? 'Active'
+                          : 'Inactive' }}
+
+                      </span>
+
+                    </td>
+
+                    <td>
+
+                      <button
+                        class="btn btn-danger btn-small"
+                        [disabled]="busy()"
+                        (click)="removeProduct(item)">
+
+                        Remove
+
+                      </button>
+
+                    </td>
+
+                  </tr>
+
+                } @empty {
+
+                  <tr>
+
+                    <td colspan="7" class="empty-state">
+
+                      No products assigned to this promotion.
+
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- Promotions List -->
+
+  <div class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+
+        <h2>Promotions</h2>
+
+        <p>
+          {{ totalCount() }} promotions found.
+        </p>
+
+      </div>
+
+      <button
+        class="btn btn-secondary"
+        [disabled]="busy()"
+        (click)="loadPromotions()">
+
+        Refresh
+
+      </button>
+
+    </div>
+
+    <!-- Filters -->
+
+    <form
+      class="filters"
+      (ngSubmit)="applyFilters()">
+
+      <input
+        type="search"
+        name="search"
+        [(ngModel)]="search"
+        placeholder="Search promotions..."
+        aria-label="Search promotions">
+
+      <select
+        name="status"
+        [(ngModel)]="statusFilter"
+        aria-label="Filter promotions">
+
+        <option value="all">All statuses</option>
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+        <option value="running">Currently running</option>
+
+      </select>
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="busy()">
+
+        Apply filters
+
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="busy()"
+        (click)="resetFilters()">
+
+        Reset
+
+      </button>
+
+    </form>
+
+    <!-- Promotions Table -->
+
+    @if (loading()) {
+
+      <div class="empty-state">
+        Loading promotions...
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Promotion</th>
+              <th>Discount</th>
+              <th>Start date</th>
+              <th>End date</th>
+              <th>Products</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (item of promotions(); track item.id) {
+
+              <tr
+                [class.selected-row]="
+                  editingId() === item.id ||
+                  selectedPromotion()?.id === item.id
+                ">
+
+                <td>
+
+                  <div class="promotion-identity">
+
+                    <strong>{{ item.name }}</strong>
+
+                    @if (item.description) {
+
+                      <span class="promotion-description">
+
+                        {{ item.description }}
+
+                      </span>
+
+                    }
+
+                  </div>
+
+                </td>
+
+                <td class="discount-value">
+
+                  {{ item.discountPercentage | number:'1.0-2' }}%
+
+                </td>
+
+                <td class="date-cell">
+
+                  {{ item.startDate | date:'dd MMM yyyy, HH:mm' }}
+
+                </td>
+
+                <td class="date-cell">
+
+                  {{ item.endDate | date:'dd MMM yyyy, HH:mm' }}
+
+                </td>
+
+                <td>
+
+                  {{ item.totalProducts }}
+
+                </td>
+
+                <td>
+
+                  <span
+                    class="status"
+                    [ngClass]="getStatusClass(item)">
+
+                    {{ getPromotionStatus(item) }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <div class="table-actions">
+
+                    <button
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy()"
+                      (click)="openEdit(item)">
+
+                      Edit
+
+                    </button>
+
+                    <button
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy()"
+                      (click)="openProducts(item)">
+
+                      Products
+
+                    </button>
+
+                    @if (isAdmin()) {
+
+                      <button
+                        class="btn btn-danger btn-small"
+                        [disabled]="busy()"
+                        (click)="deletePromotion(item)">
+
+                        Delete
+
+                      </button>
+
+                    }
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="7" class="empty-state">
+
+                  No promotions found.
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+    <!-- Pagination -->
+
+    <div class="pagination">
+
+      <span class="pagination-info">
+
+        Showing {{ showingFrom() }}–{{ showingTo() }}
+        of {{ totalCount() }} promotions
+
+      </span>
+
+      <div class="pagination-controls">
+
+        <select
+          aria-label="Promotions per page"
+          [ngModel]="pageSize()"
+          (ngModelChange)="changePageSize($event)"
+          [disabled]="busy()">
+
+          <option [ngValue]="10">10 per page</option>
+          <option [ngValue]="20">20 per page</option>
+          <option [ngValue]="50">50 per page</option>
+
+        </select>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="busy() || !hasPreviousPage()"
+          (click)="previousPage()">
+
+          Previous
+
+        </button>
+
+        <span class="page-indicator">
+
+          {{ totalPages() === 0 ? 0 : pageNumber() }}
+          / {{ totalPages() }}
+
+        </span>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="busy() || !hasNextPage()"
+          (click)="nextPage()">
+
+          Next
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

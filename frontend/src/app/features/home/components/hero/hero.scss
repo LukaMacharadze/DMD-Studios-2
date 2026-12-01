@@ -1,0 +1,338 @@
+:host {
+  display: block;
+}
+
+.hero {
+  overflow: hidden;
+  background-color: var(--color-background);
+}
+
+.hero-layout {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  min-height: clamp(680px, 80vh, 920px);
+}
+
+// Editorial content
+
+.hero-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 48px 100px;
+  padding-left: max(
+    48px,
+    calc((100vw - var(--container-max-width, 1440px)) / 2 + 48px)
+  );
+}
+
+.hero-content-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  color: var(--color-accent-hover);
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 2.5px;
+}
+
+.eyebrow-line {
+  width: 32px;
+  height: 1px;
+  background-color: var(--color-accent);
+}
+
+.hero-title {
+  font-family: var(--font-heading);
+  font-size: clamp(56px, 5.2vw, 100px);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+
+  em {
+    color: var(--color-accent-hover);
+    font-weight: var(--font-weight-regular);
+  }
+}
+
+.hero-description {
+  max-width: 390px;
+  margin-top: var(--space-6);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.9;
+}
+
+// Call to action
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-7);
+  min-height: 58px;
+  margin-top: var(--space-6);
+  padding: 16px 24px;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  transition: background-color var(--transition-base);
+
+  lucide-icon {
+    transition: transform var(--transition-base);
+  }
+
+  &:hover {
+    background-color: var(--color-primary-hover);
+
+    lucide-icon {
+      transform: translate(3px, -3px);
+    }
+  }
+}
+
+// Scroll indicator
+
+.hero-content-footer {
+  position: absolute;
+  bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: 9px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 2px;
+}
+
+.scroll-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border-dark);
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--color-primary);
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+
+  &:hover {
+    background-color: var(--color-primary);
+    color: var(--color-text-inverse);
+  }
+}
+
+// Hero photography
+
+.hero-visual {
+  position: relative;
+  min-width: 0;
+  min-height: 100%;
+  overflow: hidden;
+  background-color: var(--color-surface-secondary);
+}
+
+.hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 1.2s ease;
+}
+
+.hero-visual:hover .hero-image {
+  transform: scale(1.025);
+}
+
+.hero-image-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.35),
+    transparent 35%
+  );
+}
+
+.hero-image-label {
+  position: absolute;
+  right: 40px;
+  bottom: 36px;
+  left: 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: #ffffff;
+
+  p {
+    margin-top: var(--space-2);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-lg);
+  }
+}
+
+.image-label-caption {
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.image-label-number {
+  font-family: var(--font-heading);
+  font-size: 48px;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+// Bottom editorial strip
+
+.hero-bottom {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hero-bottom-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+  color: var(--color-text-secondary);
+  font-size: 9px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 2px;
+}
+
+.hero-bottom-center {
+  color: var(--color-accent-hover);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-sm);
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+// Responsive design
+
+@media (max-width: 1200px) {
+  .hero-content {
+    padding-inline: 32px;
+  }
+
+  .hero-title {
+    font-size: clamp(48px, 5.5vw, 72px);
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-layout {
+    grid-template-columns: 1fr 1fr;
+    min-height: 600px;
+  }
+
+  .hero-content {
+    padding: 48px 24px 90px;
+  }
+
+  .hero-title {
+    font-size: clamp(44px, 6vw, 60px);
+  }
+
+  .hero-cta {
+    gap: var(--space-4);
+  }
+
+  .hero-image-label {
+    right: 24px;
+    bottom: 24px;
+    left: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-layout {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .hero-content {
+    padding: 64px 24px 48px;
+  }
+
+  .hero-title {
+    font-size: clamp(52px, 10vw, 76px);
+  }
+
+  .hero-description {
+    margin-top: var(--space-5);
+  }
+
+  .hero-content-footer {
+    display: none;
+  }
+
+  .hero-visual {
+    min-height: 480px;
+  }
+
+  .hero-bottom-inner {
+    justify-content: center;
+  }
+
+  .hero-bottom-inner > span:not(.hero-bottom-center) {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-content {
+    padding: 48px 16px 40px;
+  }
+
+  .hero-title {
+    font-size: clamp(44px, 12vw, 58px);
+  }
+
+  .hero-eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+
+  .hero-visual {
+    min-height: 380px;
+  }
+
+  .hero-image-label p {
+    font-size: 20px;
+  }
+
+  .image-label-number {
+    font-size: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-image,
+  .hero-cta,
+  .hero-cta lucide-icon,
+  .scroll-button {
+    transition: none;
+  }
+
+  .hero-visual:hover .hero-image {
+    transform: none;
+  }
+}

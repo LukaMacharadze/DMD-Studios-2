@@ -1,0 +1,734 @@
+<section class="inventory-page">
+
+  <!-- Page Heading -->
+
+  <div class="page-heading">
+
+    <div>
+      <span class="eyebrow">OPERATIONS</span>
+      <h1>Inventory</h1>
+      <p>Manage stock levels and inventory movements.</p>
+    </div>
+
+    <button
+      class="btn btn-secondary"
+      [disabled]="loading() || movementsLoading() || saving()"
+      (click)="refreshAll()">
+
+      Refresh
+
+    </button>
+
+  </div>
+
+  @if (success()) {
+    <div class="alert alert-success">
+      {{ success() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-error">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Statistics -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <span class="stat-label">Total products</span>
+
+      <strong class="stat-value">
+        {{ totalProducts() }}
+      </strong>
+
+      <span class="stat-description">
+        Products tracked in inventory
+      </span>
+
+    </div>
+
+    <div class="stat-card">
+
+      <span class="stat-label">Low stock</span>
+
+      <strong class="stat-value warning">
+        {{ lowStockCount() }}
+      </strong>
+
+      <span class="stat-description">
+        At or below minimum stock
+      </span>
+
+    </div>
+
+    <div class="stat-card">
+
+      <span class="stat-label">Out of stock</span>
+
+      <strong class="stat-value danger">
+        {{ outOfStockCount() }}
+      </strong>
+
+      <span class="stat-description">
+        Products with zero quantity
+      </span>
+
+    </div>
+
+  </div>
+
+  <!-- Inventory List -->
+
+  <div class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+        <h2>Stock levels</h2>
+        <p>{{ totalCount() }} products found.</p>
+      </div>
+
+    </div>
+
+    <!-- Filters -->
+
+    <form
+      class="filters"
+      (ngSubmit)="applyFilters()">
+
+      <input
+        type="search"
+        name="search"
+        [(ngModel)]="search"
+        placeholder="Search by product name or SKU...">
+
+      <select
+        name="stockFilter"
+        [(ngModel)]="stockFilter">
+
+        <option value="all">All stock levels</option>
+        <option value="low">Low stock</option>
+        <option value="out">Out of stock</option>
+
+      </select>
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="loading() || saving()">
+
+        Search
+
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="loading() || saving()"
+        (click)="resetFilters()">
+
+        Reset
+
+      </button>
+
+    </form>
+
+    <!-- Inventory Table -->
+
+    @if (loading()) {
+
+      <div class="empty-state">
+        Loading inventory...
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Quantity</th>
+              <th>Minimum stock</th>
+              <th>Status</th>
+              <th>Last updated</th>
+              <th>Actions</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (item of inventories(); track item.id) {
+
+              <tr
+                [class.selected-row]="
+                  selectedInventory()?.id === item.id
+                ">
+
+                <td class="product-name">
+                  {{ item.productName }}
+                </td>
+
+                <td>{{ item.productSku }}</td>
+
+                <td class="quantity">
+                  {{ item.quantity }}
+                </td>
+
+                <td>{{ item.minimumStock }}</td>
+
+                <td>
+
+                  <span
+                    class="status"
+                    [ngClass]="getStockClass(item)">
+
+                    {{ getStockStatus(item) }}
+
+                  </span>
+
+                </td>
+
+                <td>
+                  {{ item.updatedAt | date:'dd MMM yyyy, HH:mm' }}
+                </td>
+
+                <td>
+
+                  <div class="table-actions">
+
+                    <button
+                      class="btn btn-secondary btn-small"
+                      [disabled]="saving()"
+                      (click)="selectInventory(item)">
+
+                      Manage
+
+                    </button>
+
+                    <button
+                      class="btn btn-secondary btn-small"
+                      [disabled]="saving() || movementsLoading()"
+                      (click)="viewProductMovements(item)">
+
+                      History
+
+                    </button>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="7" class="empty-state">
+                  No inventory records found.
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Inventory Pagination -->
+
+      <div class="pagination">
+
+        <span class="muted">
+          Page {{ pageNumber() }} of {{ totalPages() || 1 }}
+        </span>
+
+        <div class="pagination-actions">
+
+          <button
+            class="btn btn-secondary"
+            [disabled]="pageNumber() <= 1 || saving()"
+            (click)="previousPage()">
+
+            Previous
+
+          </button>
+
+          <button
+            class="btn btn-secondary"
+            [disabled]="pageNumber() >= totalPages() || saving()"
+            (click)="nextPage()">
+
+            Next
+
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+  <!-- Manage Stock -->
+
+  @if (selectedInventory(); as item) {
+
+    <div class="panel">
+
+      <div class="panel-heading">
+
+        <div>
+
+          <span class="eyebrow">STOCK MANAGEMENT</span>
+
+          <h2>{{ item.productName }}</h2>
+
+          <p>SKU: {{ item.productSku }}</p>
+
+        </div>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="saving()"
+          (click)="closeOperation()">
+
+          Close
+
+        </button>
+
+      </div>
+
+      <div class="stock-summary">
+
+        <div class="summary-item">
+
+          <span>Current quantity</span>
+          <strong>{{ item.quantity }}</strong>
+
+        </div>
+
+        <div class="summary-item">
+
+          <span>Minimum stock</span>
+          <strong>{{ item.minimumStock }}</strong>
+
+        </div>
+
+        <div class="summary-item">
+
+          <span>Stock status</span>
+
+          <span
+            class="status"
+            [ngClass]="getStockClass(item)">
+
+            {{ getStockStatus(item) }}
+
+          </span>
+
+        </div>
+
+      </div>
+
+      <!-- Operation Selection -->
+
+      <div class="operation-buttons">
+
+        @for (item of operations; track item.value) {
+
+          <button
+            type="button"
+            class="operation-button"
+            [class.active]="operation === item.value"
+            [disabled]="saving()"
+            (click)="changeOperation(item.value)">
+
+            {{ item.label }}
+
+          </button>
+
+        }
+
+      </div>
+
+      <div class="operation-description">
+
+        @switch (operation) {
+
+          @case ('stock-in') {
+
+            Add newly received products to inventory.
+
+          }
+
+          @case ('stock-out') {
+
+            Remove products from available inventory.
+
+          }
+
+          @case ('adjustment') {
+
+            Set the actual available quantity.
+            A reason is required.
+
+          }
+
+          @case ('minimum-stock') {
+
+            Set the minimum quantity used for low stock alerts.
+
+          }
+
+        }
+
+      </div>
+
+      <!-- Operation Form -->
+
+      <form
+        class="operation-form"
+        (ngSubmit)="saveOperation()">
+
+        <div class="form-grid">
+
+          <div class="field">
+
+            <label>{{ getQuantityLabel() }} *</label>
+
+            <input
+              type="number"
+              name="quantity"
+              [(ngModel)]="quantity"
+              [min]="
+                operation === 'stock-in' ||
+                operation === 'stock-out'
+                  ? 1
+                  : 0
+              "
+              step="1"
+              required
+              [disabled]="saving()">
+
+          </div>
+
+          @if (operation !== 'minimum-stock') {
+
+            <div class="field full-width">
+
+              <label>
+
+                Reason
+
+                {{ operation === 'adjustment'
+                  ? '*'
+                  : '(optional)' }}
+
+              </label>
+
+              <textarea
+                name="reason"
+                [(ngModel)]="reason"
+                [required]="operation === 'adjustment'"
+                [disabled]="saving()"
+                rows="3"
+                placeholder="Enter reason for this operation...">
+              </textarea>
+
+            </div>
+
+          }
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="saving() || loading() || movementsLoading()">
+
+            {{ saving() ? 'Saving...' : 'Save changes' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="saving()"
+            (click)="closeOperation()">
+
+            Cancel
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  }
+
+  <!-- Inventory Movements -->
+
+  <div class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+
+        <h2>Inventory movements</h2>
+
+        <p>
+          {{ movementTotalCount() }} recorded operations.
+        </p>
+
+      </div>
+
+      <button
+        class="btn btn-secondary"
+        [disabled]="movementsLoading() || saving()"
+        (click)="loadMovements()">
+
+        Refresh
+
+      </button>
+
+    </div>
+
+    @if (movementProductId !== null) {
+
+      <div class="filter-notice">
+
+        <span>
+          Showing history for product #{{ movementProductId }}
+        </span>
+
+        <button
+          class="btn btn-secondary btn-small"
+          [disabled]="movementsLoading() || saving()"
+          (click)="resetMovementFilters()">
+
+          Show all products
+
+        </button>
+
+      </div>
+
+    }
+
+    <!-- Movement Filters -->
+
+    <form
+      class="filters"
+      (ngSubmit)="applyMovementFilters()">
+
+      <select
+        name="movementFilter"
+        [(ngModel)]="movementFilter">
+
+        <option value="">All movement types</option>
+
+        @for (type of movementTypes; track type) {
+
+          <option [value]="type">
+            {{ getMovementLabel(type) }}
+          </option>
+
+        }
+
+      </select>
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="movementsLoading() || saving()">
+
+        Filter
+
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="movementsLoading() || saving()"
+        (click)="resetMovementFilters()">
+
+        Reset
+
+      </button>
+
+    </form>
+
+    @if (movementsLoading()) {
+
+      <div class="empty-state">
+        Loading inventory movements...
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Product</th>
+              <th>Operation</th>
+              <th>Before</th>
+              <th>After</th>
+              <th>Change</th>
+              <th>Performed by</th>
+              <th>Order</th>
+              <th>Reason</th>
+              <th>Date</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (movement of movements(); track movement.id) {
+
+              <tr>
+
+                <td class="product-name">
+                  {{ movement.productName }}
+                </td>
+
+                <td>
+
+                  <span
+                    class="movement-badge"
+                    [ngClass]="'movement-' + movement.movementType.toLowerCase()">
+
+                    {{ getMovementLabel(movement.movementType) }}
+
+                  </span>
+
+                </td>
+
+                <td>{{ movement.previousQuantity }}</td>
+
+                <td>{{ movement.newQuantity }}</td>
+
+                <td>
+
+                  <span
+                    class="movement-change"
+                    [class.positive]="getMovementChange(movement) > 0"
+                    [class.negative]="getMovementChange(movement) < 0">
+
+                    {{ getMovementChange(movement) > 0 ? '+' : '' }}{{ getMovementChange(movement) }}
+
+                  </span>
+
+                </td>
+
+                <td>
+                  {{ movement.userName || 'System' }}
+                </td>
+
+                <td>
+
+                  @if (movement.orderId !== null) {
+
+                    #{{ movement.orderId }}
+
+                  } @else {
+
+                    —
+
+                  }
+
+                </td>
+
+                <td class="reason-cell">
+                  {{ movement.reason || '—' }}
+                </td>
+
+                <td class="date-cell">
+                  {{ movement.createdAt | date:'dd MMM yyyy, HH:mm' }}
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="9" class="empty-state">
+                  No inventory movements found.
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Movement Pagination -->
+
+      <div class="pagination">
+
+        <span class="muted">
+
+          Page {{ movementPageNumber() }}
+          of {{ movementTotalPages() || 1 }}
+
+        </span>
+
+        <div class="pagination-actions">
+
+          <button
+            class="btn btn-secondary"
+            [disabled]="movementPageNumber() <= 1 || saving()"
+            (click)="previousMovementPage()">
+
+            Previous
+
+          </button>
+
+          <button
+            class="btn btn-secondary"
+            [disabled]="
+              movementPageNumber() >= movementTotalPages() ||
+              saving()
+            "
+            (click)="nextMovementPage()">
+
+            Next
+
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+</section>

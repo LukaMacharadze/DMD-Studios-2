@@ -1,0 +1,523 @@
+<section class="account-page">
+
+  <div class="account-container">
+
+    <nav class="breadcrumbs">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <span>My account</span>
+    </nav>
+
+    <header class="account-heading">
+
+      <span class="eyebrow">DMD STUDIOS</span>
+
+      <h1>My account</h1>
+
+      <p>
+        Manage your personal information and delivery addresses.
+      </p>
+
+    </header>
+
+    @if (errorMessage()) {
+
+      <div class="feedback feedback-error" role="alert">
+        {{ errorMessage() }}
+      </div>
+
+    }
+
+    @if (successMessage()) {
+
+      <div class="feedback feedback-success" role="status">
+        {{ successMessage() }}
+      </div>
+
+    }
+
+    @if (isLoading()) {
+
+      <div class="account-state">
+        Loading your account...
+      </div>
+
+    } @else if (profile(); as user) {
+
+      <div class="account-layout">
+
+        <!-- Account Navigation -->
+
+        <aside class="account-sidebar">
+
+          <div class="account-user">
+
+            <div class="user-avatar">
+              {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+            </div>
+
+            <h3>
+              {{ user.firstName }} {{ user.lastName }}
+            </h3>
+
+            <p>{{ user.email }}</p>
+
+          </div>
+
+          <nav class="account-navigation">
+
+            <a routerLink="/account" class="active">
+              Personal information
+            </a>
+
+            <a routerLink="/account/orders">
+              My orders
+            </a>
+
+            <a routerLink="/wishlist">
+              My wishlist
+            </a>
+
+            <a routerLink="/catalog">
+              Continue shopping
+            </a>
+
+          </nav>
+
+        </aside>
+
+        <!-- Main Content -->
+
+        <div class="account-content">
+
+          <!-- Profile -->
+
+          <section class="account-panel">
+
+            <div class="panel-heading">
+
+              <h2>Personal information</h2>
+
+              <p>Update your contact details.</p>
+
+            </div>
+
+            <form
+              #profileNgForm="ngForm"
+              (ngSubmit)="saveProfile()"
+            >
+
+              <div class="form-grid">
+
+                <div class="form-field">
+
+                  <label for="firstName">First name *</label>
+
+                  <input
+                    id="firstName"
+                    name="firstName"
+                    type="text"
+                    [(ngModel)]="profileForm.firstName"
+                    required
+                  />
+
+                </div>
+
+                <div class="form-field">
+
+                  <label for="lastName">Last name *</label>
+
+                  <input
+                    id="lastName"
+                    name="lastName"
+                    type="text"
+                    [(ngModel)]="profileForm.lastName"
+                    required
+                  />
+
+                </div>
+
+                <div class="form-field">
+
+                  <label for="email">Email address</label>
+
+                  <input
+                    id="email"
+                    type="email"
+                    [value]="user.email"
+                    readonly
+                  />
+
+                </div>
+
+                <div class="form-field">
+
+                  <label for="phoneNumber">Phone number</label>
+
+                  <input
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    type="tel"
+                    [(ngModel)]="profileForm.phoneNumber"
+                    placeholder="+995"
+                  />
+
+                </div>
+
+              </div>
+
+              <div class="form-actions">
+
+                <button
+                  type="submit"
+                  class="primary-button"
+                  [disabled]="isSaving() || profileNgForm.invalid"
+                >
+                  Save changes
+                </button>
+
+              </div>
+
+            </form>
+
+          </section>
+
+          <!-- Addresses -->
+
+          <section class="account-panel">
+
+            <div class="panel-heading heading-with-action">
+
+              <div>
+
+                <h2>Delivery addresses</h2>
+
+                <p>Manage your saved shipping addresses.</p>
+
+              </div>
+
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="isSaving()"
+                (click)="openAddressForm()"
+              >
+                + Add address
+              </button>
+
+            </div>
+
+            @if (addresses().length === 0) {
+
+              <div class="empty-addresses">
+
+                <h3>No saved addresses</h3>
+
+                <p>
+                  Add a delivery address to your account.
+                </p>
+
+              </div>
+
+            } @else {
+
+              <div class="address-list">
+
+                @for (address of addresses(); track address.id) {
+
+                  <article
+                    class="address-card"
+                    [class.default-address]="address.isDefault"
+                  >
+
+                    <div class="address-heading">
+
+                      <h3>{{ address.recipientName }}</h3>
+
+                      @if (address.isDefault) {
+
+                        <span class="default-badge">
+                          Default
+                        </span>
+
+                      }
+
+                    </div>
+
+                    <p>
+                      {{ address.street }},
+                      {{ address.buildingNumber }}
+
+                      @if (address.apartment) {
+                        , Apt. {{ address.apartment }}
+                      }
+                    </p>
+
+                    <p>
+                      {{ address.city }},
+                      {{ address.country }}
+                      {{ address.postalCode || '' }}
+                    </p>
+
+                    <p>{{ address.phoneNumber }}</p>
+
+                    @if (address.additionalInfo) {
+
+                      <p class="address-note">
+                        {{ address.additionalInfo }}
+                      </p>
+
+                    }
+
+                    <div class="address-actions">
+
+                      <button
+                        type="button"
+                        [disabled]="isSaving()"
+                        (click)="editAddress(address)"
+                      >
+                        Edit
+                      </button>
+
+                      @if (!address.isDefault) {
+
+                        <button
+                          type="button"
+                          [disabled]="isSaving()"
+                          (click)="setDefaultAddress(address)"
+                        >
+                          Set as default
+                        </button>
+
+                      }
+
+                      <button
+                        type="button"
+                        class="delete-button"
+                        [disabled]="isSaving()"
+                        (click)="deleteAddress(address)"
+                      >
+                        Delete
+                      </button>
+
+                    </div>
+
+                  </article>
+
+                }
+
+              </div>
+
+            }
+
+            <!-- Address Form -->
+
+            @if (showAddressForm()) {
+
+              <div class="address-form">
+
+                <h3>
+                  {{ editingAddressId() === null
+                    ? 'Add new address'
+                    : 'Edit address' }}
+                </h3>
+
+                <form
+                  #addressNgForm="ngForm"
+                  (ngSubmit)="saveAddress()"
+                >
+
+                  <div class="form-grid">
+
+                    <div class="form-field">
+
+                      <label for="recipientName">
+                        Recipient name *
+                      </label>
+
+                      <input
+                        id="recipientName"
+                        name="recipientName"
+                        [(ngModel)]="addressForm.recipientName"
+                        required
+                      />
+
+                    </div>
+
+                    <div class="form-field">
+
+                      <label for="addressPhone">
+                        Phone number *
+                      </label>
+
+                      <input
+                        id="addressPhone"
+                        name="addressPhone"
+                        type="tel"
+                        [(ngModel)]="addressForm.phoneNumber"
+                        required
+                      />
+
+                    </div>
+
+                    <div class="form-field">
+
+                      <label for="country">Country *</label>
+
+                      <input
+                        id="country"
+                        name="country"
+                        [(ngModel)]="addressForm.country"
+                        required
+                      />
+
+                    </div>
+
+                    <div class="form-field">
+
+                      <label for="city">City *</label>
+
+                      <input
+                        id="city"
+                        name="city"
+                        [(ngModel)]="addressForm.city"
+                        required
+                      />
+
+                    </div>
+
+                    <div class="form-field full-width">
+
+                      <label for="street">Street *</label>
+
+                      <input
+                        id="street"
+                        name="street"
+                        [(ngModel)]="addressForm.street"
+                        required
+                      />
+
+                    </div>
+
+                    <div class="form-field">
+
+                      <label for="buildingNumber">
+                        Building number *
+                      </label>
+
+                      <input
+                        id="buildingNumber"
+                        name="buildingNumber"
+                        [(ngModel)]="addressForm.buildingNumber"
+                        required
+                      />
+
+                    </div>
+
+                    <div class="form-field">
+
+                      <label for="apartment">Apartment</label>
+
+                      <input
+                        id="apartment"
+                        name="apartment"
+                        [(ngModel)]="addressForm.apartment"
+                      />
+
+                    </div>
+
+                    <div class="form-field">
+
+                      <label for="postalCode">Postal code</label>
+
+                      <input
+                        id="postalCode"
+                        name="postalCode"
+                        [(ngModel)]="addressForm.postalCode"
+                      />
+
+                    </div>
+
+                    <div class="form-field full-width">
+
+                      <label for="additionalInfo">
+                        Additional information
+                      </label>
+
+                      <textarea
+                        id="additionalInfo"
+                        name="additionalInfo"
+                        rows="3"
+                        [(ngModel)]="addressForm.additionalInfo"
+                      ></textarea>
+
+                    </div>
+
+                  </div>
+
+                  <label class="checkbox-field">
+
+                    <input
+                      type="checkbox"
+                      name="isDefault"
+                      [(ngModel)]="addressForm.isDefault"
+                    />
+
+                    Set as default delivery address
+
+                  </label>
+
+                  <div class="form-actions">
+
+                    <button
+                      type="submit"
+                      class="primary-button"
+                      [disabled]="isSaving() || addressNgForm.invalid"
+                    >
+                      Save address
+                    </button>
+
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      [disabled]="isSaving()"
+                      (click)="cancelAddressForm()"
+                    >
+                      Cancel
+                    </button>
+
+                  </div>
+
+                </form>
+
+              </div>
+
+            }
+
+          </section>
+
+        </div>
+
+      </div>
+
+    } @else {
+
+      <div class="account-state">
+
+        <p>Unable to load your account.</p>
+
+        <button
+          type="button"
+          class="primary-button"
+          (click)="loadAccount()"
+        >
+          Try again
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+</section>

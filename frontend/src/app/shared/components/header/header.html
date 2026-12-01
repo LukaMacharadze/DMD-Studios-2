@@ -1,0 +1,560 @@
+<header class="header">
+
+  <!-- Announcement bar -->
+
+  <div class="announcement-bar">
+
+    <div class="container announcement-content">
+
+      <span>Designed for living.</span>
+
+      <span class="announcement-divider"></span>
+
+      <span>Delivery across Georgia</span>
+
+    </div>
+
+  </div>
+
+  <!-- Main header -->
+
+  <div class="header-main">
+
+    <div class="container header-inner">
+
+      <!-- Brand -->
+
+      <a
+        routerLink="/"
+        class="brand"
+        aria-label="DMD Studios home"
+        (click)="closeAllMenus()"
+      >
+
+        <span class="brand-name">
+          DMD<span class="brand-dot">.</span>
+        </span>
+
+        <span class="brand-caption">STUDIOS</span>
+
+      </a>
+
+      <!-- Desktop navigation -->
+
+      <nav class="desktop-nav" aria-label="Main navigation">
+
+        @for (item of navigation; track item.path) {
+
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+            ariaCurrentWhenActive="page"
+            class="nav-link"
+            (click)="closeAllMenus()"
+          >
+
+            {{ item.label }}
+
+          </a>
+
+        }
+
+      </nav>
+
+      <!-- Header actions -->
+
+      <div class="header-actions">
+
+        <!-- Search -->
+
+        <a
+          routerLink="/catalog"
+          class="icon-button"
+          aria-label="Search products"
+          (click)="closeAllMenus()"
+        >
+
+          <lucide-icon
+            [img]="SearchIcon"
+            [size]="22"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+
+        </a>
+
+        <!-- Account -->
+
+        <div class="account-wrapper">
+
+          <button
+            type="button"
+            class="icon-button account-button"
+            [class.is-authenticated]="isAuthenticated()"
+            [class.is-active]="accountMenuOpen()"
+            [attr.aria-label]="isAuthenticated() ? 'My account' : 'Sign in'"
+            [attr.aria-expanded]="isAuthenticated() ? accountMenuOpen() : null"
+            [attr.aria-controls]="isAuthenticated() && accountMenuOpen() ? 'account-dropdown' : null"
+            (click)="toggleAccountMenu()"
+          >
+
+            <lucide-icon
+              [img]="UserIcon"
+              [size]="22"
+              [strokeWidth]="1.5"
+            ></lucide-icon>
+
+            @if (isAuthenticated()) {
+
+              <span class="account-status"></span>
+
+            }
+
+          </button>
+
+          <!-- Account Dropdown -->
+
+          @if (isAuthenticated() && accountMenuOpen()) {
+
+            <div
+              id="account-dropdown"
+              class="account-dropdown"
+            >
+
+              <!-- User Information -->
+
+              <div class="account-information">
+
+                <div class="account-avatar">
+
+                  {{ userInitials() }}
+
+                </div>
+
+                <div class="account-user-details">
+
+                  <strong>{{ userFullName() }}</strong>
+
+                  <span>{{ currentUser()?.email }}</span>
+
+                </div>
+
+              </div>
+
+              <div class="account-dropdown-links">
+
+                <!-- Customer Links -->
+
+                @if (isCustomer()) {
+
+                  <!-- My Account -->
+
+                  <a
+                    routerLink="/account"
+                    class="account-menu-link"
+                    (click)="closeAllMenus()"
+                  >
+
+                    <lucide-icon
+                      [img]="UserIcon"
+                      [size]="18"
+                      [strokeWidth]="1.5"
+                    ></lucide-icon>
+
+                    My account
+
+                  </a>
+
+                  <!-- My Orders -->
+
+                  <a
+                    routerLink="/account/orders"
+                    class="account-menu-link"
+                    (click)="closeAllMenus()"
+                  >
+
+                    <lucide-icon
+                      [img]="OrdersIcon"
+                      [size]="18"
+                      [strokeWidth]="1.5"
+                    ></lucide-icon>
+
+                    My orders
+
+                  </a>
+
+                  <!-- Wishlist -->
+
+                  <a
+                    routerLink="/wishlist"
+                    class="account-menu-link"
+                    (click)="closeAllMenus()"
+                  >
+
+                    <lucide-icon
+                      [img]="HeartIcon"
+                      [size]="18"
+                      [strokeWidth]="1.5"
+                    ></lucide-icon>
+
+                    Wishlist
+
+                  </a>
+
+                }
+
+                <!-- Admin Dashboard -->
+
+@if (canAccessAdmin()) {
+
+  <a
+    routerLink="/admin/dashboard"
+    class="account-menu-link admin-menu-link"
+    (click)="closeAllMenus()"
+  >
+
+    <lucide-icon
+      [img]="DashboardIcon"
+      [size]="18"
+      [strokeWidth]="1.5"
+    ></lucide-icon>
+
+    Admin dashboard
+
+  </a>
+
+}
+              </div>
+
+              <!-- Logout -->
+
+              <div class="account-dropdown-footer">
+
+                <button
+                  type="button"
+                  class="account-menu-link logout-button"
+                  (click)="logout()"
+                >
+
+                  <lucide-icon
+                    [img]="LogoutIcon"
+                    [size]="18"
+                    [strokeWidth]="1.5"
+                  ></lucide-icon>
+
+                  Sign out
+
+                </button>
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- Wishlist -->
+
+        <a
+          routerLink="/wishlist"
+          class="icon-button wishlist-button"
+          aria-label="Wishlist"
+          (click)="closeAllMenus()"
+        >
+
+          <lucide-icon
+            [img]="HeartIcon"
+            [size]="22"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+
+          @if (wishlistCount() > 0) {
+
+            <span class="action-count">
+
+              {{ wishlistCount() }}
+
+            </span>
+
+          }
+
+        </a>
+
+        <!-- Shopping Cart -->
+
+        <a
+          routerLink="/cart"
+          class="icon-button"
+          aria-label="Shopping cart"
+          (click)="closeAllMenus()"
+        >
+
+          <lucide-icon
+            [img]="CartIcon"
+            [size]="22"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+
+          @if (cartCount() > 0) {
+
+            <span class="action-count">
+
+              {{ cartCount() }}
+
+            </span>
+
+          }
+
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+
+        <button
+          type="button"
+          class="icon-button mobile-menu-toggle"
+          [attr.aria-label]="mobileMenuOpen() ? 'Close menu' : 'Open menu'"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          aria-controls="mobile-navigation"
+          (click)="toggleMobileMenu()"
+        >
+
+          <lucide-icon
+            [img]="mobileMenuOpen() ? CloseIcon : MenuIcon"
+            [size]="24"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Mobile Overlay -->
+
+  @if (mobileMenuOpen()) {
+
+    <div
+      class="mobile-overlay"
+      aria-hidden="true"
+      (click)="closeMobileMenu()"
+    ></div>
+
+  }
+
+  <!-- Mobile Navigation -->
+
+  <nav
+    id="mobile-navigation"
+    class="mobile-navigation"
+    [class.is-open]="mobileMenuOpen()"
+    [attr.inert]="mobileMenuOpen() ? null : ''"
+    aria-label="Mobile navigation"
+  >
+
+    <div class="container mobile-nav-content">
+
+      <span class="mobile-nav-caption">
+
+        EXPLORE DMD STUDIOS
+
+      </span>
+
+      @for (item of navigation; track item.path) {
+
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+          ariaCurrentWhenActive="page"
+          class="mobile-nav-link"
+          (click)="closeAllMenus()"
+        >
+
+          {{ item.label }}
+
+          <lucide-icon
+            [img]="ArrowIcon"
+            [size]="20"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+
+        </a>
+
+      }
+
+      <!-- Mobile Account -->
+
+      <div class="mobile-account-links">
+
+        @if (isAuthenticated()) {
+
+          <!-- Mobile User Information -->
+
+          <div class="mobile-user-information">
+
+            <div class="account-avatar">
+
+              {{ userInitials() }}
+
+            </div>
+
+            <div class="account-user-details">
+
+              <strong>{{ userFullName() }}</strong>
+
+              <span>{{ currentUser()?.email }}</span>
+
+            </div>
+
+          </div>
+
+          <!-- Customer Links -->
+
+          @if (isCustomer()) {
+
+            <!-- My Account -->
+
+            <a
+              routerLink="/account"
+              class="mobile-account-link"
+              (click)="closeAllMenus()"
+            >
+
+              <lucide-icon
+                [img]="UserIcon"
+                [size]="20"
+              ></lucide-icon>
+
+              My account
+
+            </a>
+
+            <!-- My Orders -->
+
+            <a
+              routerLink="/account/orders"
+              class="mobile-account-link"
+              (click)="closeAllMenus()"
+            >
+
+              <lucide-icon
+                [img]="OrdersIcon"
+                [size]="20"
+                [strokeWidth]="1.5"
+              ></lucide-icon>
+
+              My orders
+
+            </a>
+
+            <!-- Wishlist -->
+
+            <a
+              routerLink="/wishlist"
+              class="mobile-account-link"
+              (click)="closeAllMenus()"
+            >
+
+              <lucide-icon
+                [img]="HeartIcon"
+                [size]="20"
+                [strokeWidth]="1.5"
+              ></lucide-icon>
+
+              Wishlist
+
+            </a>
+
+          }
+
+         <!-- Admin Dashboard -->
+
+@if (canAccessAdmin()) {
+
+  <a
+    routerLink="/admin/dashboard"
+    class="mobile-account-link admin-menu-link"
+    (click)="closeAllMenus()"
+  >
+
+    <lucide-icon
+      [img]="DashboardIcon"
+      [size]="20"
+    ></lucide-icon>
+
+    Admin dashboard
+
+  </a>
+
+}
+
+          <!-- Logout -->
+
+          <button
+            type="button"
+            class="mobile-account-link logout-button"
+            (click)="logout()"
+          >
+
+            <lucide-icon
+              [img]="LogoutIcon"
+              [size]="20"
+            ></lucide-icon>
+
+            Sign out
+
+          </button>
+
+        } @else {
+
+          <!-- Login -->
+
+          <a
+            routerLink="/login"
+            (click)="closeAllMenus()"
+          >
+
+            <lucide-icon
+              [img]="LoginIcon"
+              [size]="20"
+            ></lucide-icon>
+
+            Sign in
+
+          </a>
+
+          <!-- Register -->
+
+          <a
+            routerLink="/register"
+            (click)="closeAllMenus()"
+          >
+
+            <lucide-icon
+              [img]="RegisterIcon"
+              [size]="20"
+            ></lucide-icon>
+
+            Create an account
+
+          </a>
+
+        }
+
+      </div>
+
+      <p class="mobile-nav-footer">
+
+        Thoughtfully designed for everyday living.
+
+      </p>
+
+    </div>
+
+  </nav>
+
+</header>

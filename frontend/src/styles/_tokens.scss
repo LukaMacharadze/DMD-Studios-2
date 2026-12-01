@@ -1,0 +1,106 @@
+:root {
+  // Brand colors
+  --color-primary: #1c1c1c;
+  --color-primary-hover: #383838;
+  --color-accent: #a68a64;
+  --color-accent-hover: #8c7455;
+
+  // Backgrounds
+  --color-background: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #efede8;
+
+  // Text
+  --color-text: #1c1c1c;
+  --color-text-secondary: #737373;
+  --color-text-muted: #757575;
+  --color-text-inverse: #ffffff;
+
+  // Borders
+  --color-border: #e5e2dc;
+  --color-border-dark: #c9c5bd;
+
+  // Status colors
+  --color-success: #357a52;
+  --color-error: #b83a3a;
+  --color-warning: #a66b16;
+  --color-info: #386fa4;
+
+  // Typography
+  --font-primary: 'Inter', sans-serif;
+  --font-heading: 'Playfair Display', Georgia, serif;
+
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-md: 18px;
+  --font-size-lg: 24px;
+  --font-size-xl: 32px;
+  --font-size-2xl: 48px;
+  --font-size-3xl: 64px;
+  --font-size-display: 80px;
+
+  // Font weights
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  // Spacing
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  // Layout
+  --container-max-width: 1440px;
+  --container-padding: 48px;
+  --header-height: 88px;
+
+  // Border radius
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  // Shadows
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.12);
+
+  // Transitions
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 500ms ease;
+
+  // Z-index
+  --z-header: 100;
+  --z-dropdown: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --container-padding: 24px;
+    --font-size-display: 64px;
+    --header-height: 76px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --container-padding: 16px;
+    --font-size-display: 42px;
+    --font-size-3xl: 36px;
+    --font-size-2xl: 32px;
+    --header-height: 64px;
+  }
+}

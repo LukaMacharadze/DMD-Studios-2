@@ -1,0 +1,206 @@
+<section class="auth-page">
+
+  <div class="auth-visual">
+
+    <div class="auth-visual-content">
+
+      <span class="visual-label">DMD STUDIOS</span>
+
+      <h2>
+        A place to<br>
+        <em>call home.</em>
+      </h2>
+
+      <p>
+        Thoughtfully designed furniture for the way you live.
+      </p>
+
+    </div>
+
+    <span class="visual-footer">
+      DESIGNED FOR LIVING.
+    </span>
+
+  </div>
+
+  <div class="auth-panel">
+
+    <div class="auth-content">
+
+      <a routerLink="/" class="back-link">
+        <lucide-icon
+          [img]="ArrowLeftIcon"
+          [size]="16"
+        ></lucide-icon>
+
+        Back to home
+      </a>
+
+      <div class="auth-heading">
+
+        <span class="eyebrow">YOUR DMD ACCOUNT</span>
+
+        <h1>Welcome back.</h1>
+
+        <p>
+          Sign in to discover a more personal shopping experience.
+        </p>
+
+      </div>
+
+      @if (errorMessage()) {
+
+        <div class="form-alert" role="alert">
+
+          <lucide-icon
+            [img]="AlertCircleIcon"
+            [size]="20"
+          ></lucide-icon>
+
+          <span>{{ errorMessage() }}</span>
+
+        </div>
+
+      }
+
+      <form
+        [formGroup]="loginForm"
+        (ngSubmit)="onSubmit()"
+        class="auth-form"
+        novalidate
+      >
+
+        <!-- Email -->
+
+        <div class="form-field">
+
+          <label for="email">Email address</label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            [class.invalid]="email.touched && email.invalid"
+          >
+
+          @if (email.touched && email.invalid) {
+
+            <span class="field-error">
+
+              @if (email.hasError('required')) {
+                Email address is required.
+              } @else {
+                Please enter a valid email address.
+              }
+
+            </span>
+
+          }
+
+        </div>
+
+        <!-- Password -->
+
+        <div class="form-field">
+
+          <label for="password">Password</label>
+
+          <div class="password-field">
+
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              [class.invalid]="password.touched && password.invalid"
+            >
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            >
+
+              <lucide-icon
+                [img]="showPassword() ? EyeOffIcon : EyeIcon"
+                [size]="19"
+                [strokeWidth]="1.5"
+              ></lucide-icon>
+
+            </button>
+
+          </div>
+
+          @if (password.touched && password.invalid) {
+
+            <span class="field-error">
+
+              @if (password.hasError('required')) {
+                Password is required.
+              } @else {
+                Password is too long.
+              }
+
+            </span>
+
+          }
+
+        </div>
+
+        <!-- Submit -->
+
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="isLoading()"
+        >
+
+          @if (isLoading()) {
+
+            <lucide-icon
+              [img]="LoaderIcon"
+              [size]="19"
+              class="spinner"
+            ></lucide-icon>
+
+            Signing in...
+
+          } @else {
+
+            Sign in
+
+            <lucide-icon
+              [img]="ArrowRightIcon"
+              [size]="19"
+              [strokeWidth]="1.5"
+            ></lucide-icon>
+
+          }
+
+        </button>
+
+      </form>
+
+      <div class="auth-switch">
+
+        <span>New to DMD Studios?</span>
+
+        <a routerLink="/register">
+          Create an account
+        </a>
+
+      </div>
+
+      <p class="auth-footer">
+        DMD STUDIOS — DESIGNED FOR LIVING.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>

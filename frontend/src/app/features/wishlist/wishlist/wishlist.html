@@ -1,0 +1,398 @@
+<section class="wishlist-page">
+
+  <div class="wishlist-container">
+
+    <!-- Breadcrumbs -->
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+
+      <a routerLink="/">Home</a>
+
+      <span>/</span>
+
+      <span>Wishlist</span>
+
+    </nav>
+
+    <!-- Page heading -->
+
+    <header class="page-heading">
+
+      <div>
+
+        <span class="eyebrow">
+          YOUR PERSONAL COLLECTION
+        </span>
+
+        <h1>My wishlist.</h1>
+
+        <p>
+          Save the pieces you love and return to them
+          whenever inspiration strikes.
+        </p>
+
+      </div>
+
+      <a
+        routerLink="/catalog"
+        class="button button-outline"
+      >
+        Continue shopping
+        <span>↗</span>
+      </a>
+
+    </header>
+
+    <!-- Messages -->
+
+    @if (successMessage()) {
+
+      <div class="message message-success" role="status">
+
+        <span>✓</span>
+
+        {{ successMessage() }}
+
+      </div>
+
+    }
+
+    @if (errorMessage()) {
+
+      <div class="message message-error" role="alert">
+
+        <span>!</span>
+
+        {{ errorMessage() }}
+
+      </div>
+
+    }
+
+    <!-- Loading -->
+
+    @if (isLoading()) {
+
+      <div class="state-container">
+
+        <div class="spinner"></div>
+
+        <p>Loading your wishlist...</p>
+
+      </div>
+
+    } @else if (wishlist(); as data) {
+
+      @if (data.items.length === 0) {
+
+        <!-- Empty state -->
+
+        <div class="empty-state">
+
+          <div class="empty-icon">
+
+            <svg
+              width="34"
+              height="34"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+
+          </div>
+
+          <span class="eyebrow">
+            MAKE IT YOURS
+          </span>
+
+          <h2>Your wishlist is empty.</h2>
+
+          <p>
+            Discover thoughtfully designed furniture
+            and save your favourite pieces here.
+          </p>
+
+          <a
+            routerLink="/catalog"
+            class="button button-primary"
+          >
+            Explore collection
+            <span>→</span>
+          </a>
+
+        </div>
+
+      } @else {
+
+        <!-- Wishlist toolbar -->
+
+        <div class="wishlist-toolbar">
+
+          <div>
+
+            <h2>Saved pieces</h2>
+
+            <span class="item-count">
+
+              {{ data.totalItems }}
+
+              {{ data.totalItems === 1 ? 'item' : 'items' }}
+
+            </span>
+
+          </div>
+
+          <div class="toolbar-actions">
+
+            <button
+              type="button"
+              class="text-button"
+              [disabled]="isUpdating()"
+              (click)="loadWishlist()"
+            >
+              Refresh
+            </button>
+
+            <button
+              type="button"
+              class="text-button danger"
+              [disabled]="isUpdating()"
+              (click)="clearWishlist()"
+            >
+              Clear wishlist
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- Product grid -->
+
+        <div class="wishlist-grid">
+
+          @for (item of data.items; track item.id) {
+
+            <article class="product-card">
+
+              <div class="product-image">
+
+                <a
+                  [routerLink]="[
+                    '/products',
+                    item.productSlug
+                  ]"
+                  class="image-link"
+                >
+
+                  @if (getImageUrl(item.imageUrl); as image) {
+
+                    <img
+                      [src]="image"
+                      [alt]="item.productName"
+                      loading="lazy"
+                    />
+
+                  } @else {
+
+                    <div class="image-placeholder">
+
+                      <svg
+                        width="40"
+                        height="40"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M21 8l-9 5-9-5"/>
+                        <path d="M12 13v9"/>
+                        <path d="M3 8l9-5 9 5v9l-9 5-9-5z"/>
+                      </svg>
+
+                      <span>No image available</span>
+
+                    </div>
+
+                  }
+
+                </a>
+
+                <button
+                  type="button"
+                  class="remove-button"
+                  [disabled]="isUpdating()"
+                  (click)="removeItem(item)"
+                  aria-label="Remove from wishlist"
+                  title="Remove from wishlist"
+                >
+
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  >
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+
+                </button>
+
+                @if (!item.isActive) {
+
+                  <span class="availability-badge">
+                    Unavailable
+                  </span>
+
+                }
+
+              </div>
+
+              <div class="product-content">
+
+                <span class="product-sku">
+                  {{ item.productSku }}
+                </span>
+
+                <a
+                  class="product-name"
+                  [routerLink]="[
+                    '/products',
+                    item.productSlug
+                  ]"
+                >
+                  {{ item.productName }}
+                </a>
+
+                <div class="product-price">
+
+                  {{ item.price | number:'1.2-2' }} ₾
+
+                </div>
+
+                <div class="saved-date">
+
+                  Saved on
+                  {{ item.addedAt | date:'dd MMM yyyy' }}
+
+                </div>
+
+                <div class="product-actions">
+
+                  <button
+                    type="button"
+                    class="button button-primary"
+                    [disabled]="
+                      !item.isActive ||
+                      isUpdating() ||
+                      cartBusy
+                    "
+                    (click)="addToCart(item)"
+                  >
+
+                    {{ item.isActive
+                      ? 'Add to cart'
+                      : 'Unavailable'
+                    }}
+
+                    <svg
+                      width="17"
+                      height="17"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect
+                        x="4"
+                        y="6"
+                        width="16"
+                        height="15"
+                        rx="2"
+                      />
+                      <path d="M9 6V4a3 3 0 0 1 6 0v2"/>
+                    </svg>
+
+                  </button>
+
+                  <a
+                    class="button button-outline"
+                    [routerLink]="[
+                      '/products',
+                      item.productSlug
+                    ]"
+                  >
+                    View details
+                    <span>↗</span>
+                  </a>
+
+                </div>
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+      }
+
+    } @else {
+
+      <!-- Failed to load -->
+
+      <div class="state-container">
+
+        <h2>Unable to load your wishlist.</h2>
+
+        <p>Please try again.</p>
+
+        <button
+          type="button"
+          class="button button-primary"
+          (click)="loadWishlist()"
+        >
+          Try again
+          <span>→</span>
+        </button>
+
+      </div>
+
+    }
+
+    <!-- Bottom brand message -->
+
+    <div class="brand-message">
+
+      <span class="eyebrow">
+        THOUGHTFULLY SELECTED
+      </span>
+
+      <h2>
+
+        Surround yourself with
+
+        <em>things you love.</em>
+
+      </h2>
+
+      <a routerLink="/catalog">
+        Discover more pieces →
+      </a>
+
+    </div>
+
+  </div>
+
+</section>

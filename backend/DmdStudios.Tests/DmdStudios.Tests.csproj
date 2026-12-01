@@ -5,11 +5,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <UserSecretsId>ae192706-3d73-40df-937e-428782bf9c2c</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
@@ -21,6 +24,8 @@
   <ItemGroup>
     <ProjectReference Include="..\DmdStudios.Application\DmdStudios.Application.csproj" />
     <ProjectReference Include="..\DmdStudios.Core\DmdStudios.Core.csproj" />
+    <ProjectReference Include="..\DmdStudios.Infrastructure\DmdStudios.Infrastructure.csproj" />
+    <ProjectReference Include="..\DmdStudios.Api\DmdStudios.Api.csproj" />
   </ItemGroup>
 
 </Project>

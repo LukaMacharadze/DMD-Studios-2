@@ -1,0 +1,80 @@
+<section class="editorial-collection">
+  <div class="editorial-layout">
+
+    <!-- Editorial photography -->
+    <div class="editorial-visual">
+
+      <img
+        [src]="collection.imageUrl"
+        [alt]="collection.imageAlt"
+        class="editorial-image"
+        loading="lazy"
+      />
+
+      <div class="image-overlay"></div>
+
+      <div class="image-caption">
+        <span class="image-caption-label">
+          DMD STUDIOS
+        </span>
+
+        <span class="image-caption-title">
+          A considered way of living.
+        </span>
+      </div>
+
+      <span class="image-index">
+        01 / 01
+      </span>
+
+    </div>
+
+    <!-- Editorial content -->
+    <div class="editorial-content">
+
+      <div class="editorial-content-inner">
+
+        <span class="editorial-eyebrow">
+          <span class="eyebrow-line"></span>
+          {{ collection.label }}
+        </span>
+
+        <h2 class="editorial-title">
+          {{ collection.title }}
+
+          <em>{{ collection.accentTitle }}</em>
+        </h2>
+
+        <p class="editorial-description">
+          {{ collection.description }}
+        </p>
+
+        <a
+          [routerLink]="collection.route"
+          class="editorial-button"
+        >
+          <span>{{ collection.buttonText }}</span>
+
+          <lucide-icon
+            [img]="ArrowIcon"
+            [size]="22"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+        </a>
+
+      </div>
+
+      <div class="editorial-footer">
+
+        <span class="editorial-footer-line"></span>
+
+        <span class="editorial-footer-text">
+          DESIGNED WITH INTENTION
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+</section>

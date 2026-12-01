@@ -1,0 +1,317 @@
+:host {
+  display: block;
+}
+
+.dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+// ========================================
+// Heading
+// ========================================
+
+.dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+
+  .eyebrow {
+    color: #999;
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  h1 {
+    margin: 10px 0;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -1px;
+  }
+
+  p {
+    margin: 0;
+    color: #777;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
+
+.refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 1px solid #dedbd5;
+  border-radius: 5px;
+  background: #fff;
+  color: #333;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #f0eeea;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ========================================
+// Statistics
+// ========================================
+
+.statistics-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.stat-card {
+  min-width: 0;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e5e2dd;
+  border-radius: 6px;
+
+  strong {
+    display: block;
+    margin: 20px 0 10px;
+    color: #252525;
+    font-size: clamp(22px, 2vw, 30px);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0;
+    color: #999;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+}
+
+.stat-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  span {
+    font-size: 13px;
+    color: #777;
+  }
+}
+
+.stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: #f0ece5;
+  color: #8a7354;
+}
+
+.warning-icon {
+  background: #fbf2df;
+  color: #b18a37;
+}
+
+.danger-icon {
+  background: #f8eaea;
+  color: #ad5555;
+}
+
+// ========================================
+// Panels
+// ========================================
+
+.dashboard-panel {
+  min-width: 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e5e2dd;
+  border-radius: 6px;
+}
+
+.panel-heading {
+  margin-bottom: 24px;
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 500;
+  }
+
+  p {
+    margin: 0;
+    color: #888;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+}
+
+// ========================================
+// Tables
+// ========================================
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+thead {
+  background: #f7f6f3;
+}
+
+th {
+  padding: 14px 16px;
+  color: #777;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+td {
+  padding: 17px 16px;
+  border-bottom: 1px solid #efede9;
+  color: #666;
+  font-size: 13px;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: #fcfbfa;
+}
+
+.primary-cell {
+  color: #252525;
+  font-weight: 500;
+}
+
+// ========================================
+// Status
+// ========================================
+
+.status-badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #f0efec;
+  color: #666;
+  font-size: 11px;
+  white-space: nowrap;
+
+  &.pending {
+    background: #fbf1dc;
+    color: #9b762c;
+  }
+
+  &.paid,
+  &.delivered {
+    background: #e9f2e8;
+    color: #4c7949;
+  }
+
+  &.processing {
+    background: #eaf0f8;
+    color: #5274a1;
+  }
+
+  &.shipped {
+    background: #efebf8;
+    color: #7863a4;
+  }
+
+  &.cancelled {
+    background: #f8e8e8;
+    color: #ad5555;
+  }
+}
+
+// ========================================
+// States
+// ========================================
+
+.dashboard-state,
+.empty-state {
+  padding: 45px 20px;
+  text-align: center;
+  color: #888;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.dashboard-state {
+  background: #fff;
+  border: 1px solid #e5e2dd;
+  border-radius: 6px;
+}
+
+.error-state {
+  color: #ad5555;
+
+  p {
+    margin: 0 0 20px;
+  }
+}
+
+// ========================================
+// Responsive
+// ========================================
+
+@media (max-width: 1450px) {
+
+  .statistics-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 1100px) {
+
+  .statistics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 540px) {
+
+  .statistics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-panel {
+    padding: 16px;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 27px;
+  }
+
+  .stat-card {
+    padding: 18px;
+  }
+
+}

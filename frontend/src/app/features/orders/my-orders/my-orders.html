@@ -1,0 +1,382 @@
+
+<section class="orders-page">
+
+  <div class="container">
+
+    <!-- Breadcrumbs -->
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+
+      <a routerLink="/">Home</a>
+
+      <span>/</span>
+
+      <span aria-current="page">My orders</span>
+
+    </nav>
+
+    <!-- Page Heading -->
+
+    <header class="page-heading">
+
+      <div>
+
+        <span class="eyebrow">
+          YOUR DMD EXPERIENCE
+        </span>
+
+        <h1>My orders<span>.</span></h1>
+
+        <p>
+          View your purchases and follow their journey
+          to your home.
+        </p>
+
+      </div>
+
+      <a
+        routerLink="/catalog"
+        class="button button-outline"
+      >
+
+        <lucide-icon
+          [img]="ShoppingBagIcon"
+          [size]="18"
+          [strokeWidth]="1.5"
+        ></lucide-icon>
+
+        Continue shopping
+
+      </a>
+
+    </header>
+
+    <!-- Loading -->
+
+    @if (isLoading()) {
+
+      <div class="page-state" role="status">
+
+        <lucide-icon
+          [img]="RefreshIcon"
+          [size]="36"
+          class="spinner"
+        ></lucide-icon>
+
+        <h2>Loading your orders</h2>
+
+        <p>Please wait a moment.</p>
+
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <!-- Error -->
+
+      <div class="page-state" role="alert">
+
+        <lucide-icon
+          [img]="AlertCircleIcon"
+          [size]="42"
+          [strokeWidth]="1.3"
+        ></lucide-icon>
+
+        <h2>Unable to load orders</h2>
+
+        <p>{{ errorMessage() }}</p>
+
+        <button
+          type="button"
+          class="button button-primary"
+          (click)="loadOrders()"
+        >
+          Try again
+        </button>
+
+      </div>
+
+    } @else if (result(); as data) {
+
+      @if (data.items.length === 0) {
+
+        <!-- Empty State -->
+
+        <div class="page-state empty-state">
+
+          <div class="empty-icon">
+
+            <lucide-icon
+              [img]="PackageIcon"
+              [size]="45"
+              [strokeWidth]="1.2"
+            ></lucide-icon>
+
+          </div>
+
+          <span class="eyebrow">
+            YOUR JOURNEY STARTS HERE
+          </span>
+
+          <h2>No orders yet.</h2>
+
+          <p>
+            Discover thoughtfully designed furniture
+            and find something that feels like home.
+          </p>
+
+          <a
+            routerLink="/catalog"
+            class="button button-primary"
+          >
+
+            Explore our collection
+
+            <lucide-icon
+              [img]="ArrowRightIcon"
+              [size]="18"
+            ></lucide-icon>
+
+          </a>
+
+        </div>
+
+      } @else {
+
+        <!-- Orders Toolbar -->
+
+        <div class="orders-toolbar">
+
+          <div>
+
+            <h2>Order history</h2>
+
+            <p>
+
+              {{ data.totalCount }}
+
+              {{ data.totalCount === 1 ? 'order' : 'orders' }}
+
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            class="refresh-button"
+            (click)="loadOrders()"
+            aria-label="Refresh orders"
+          >
+
+            <lucide-icon
+              [img]="RefreshIcon"
+              [size]="17"
+              [strokeWidth]="1.5"
+            ></lucide-icon>
+
+            Refresh
+
+          </button>
+
+        </div>
+
+        <!-- Orders List -->
+
+        <div class="orders-list">
+
+          @for (order of data.items; track order.id) {
+
+            <article class="order-card">
+
+              <div class="order-header">
+
+                <div class="order-identity">
+
+                  <div class="order-icon">
+
+                    <lucide-icon
+                      [img]="PackageIcon"
+                      [size]="26"
+                      [strokeWidth]="1.3"
+                    ></lucide-icon>
+
+                  </div>
+
+                  <div class="order-reference">
+
+                    <span>ORDER NUMBER</span>
+
+                    <h3>{{ order.orderNumber }}</h3>
+
+                  </div>
+
+                </div>
+
+                <div
+                  class="status-badge"
+                  [class]="getStatusClass(order.status)"
+                >
+
+                  <span class="status-dot"></span>
+
+                  {{ formatStatus(order.status) }}
+
+                </div>
+
+              </div>
+
+              <div class="order-information">
+
+                <div class="information-item">
+
+                  <span>Order date</span>
+
+                  <strong>
+
+                    {{ order.createdAt | date:'dd MMM yyyy' }}
+
+                  </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                  <span>Quantity</span>
+
+                  <strong>
+
+                    {{ order.totalQuantity }}
+
+                    {{ order.totalQuantity === 1 ? 'item' : 'items' }}
+
+                  </strong>
+
+                </div>
+
+                <div class="information-item">
+
+                  <span>Delivery city</span>
+
+                  <strong>{{ order.shippingCity }}</strong>
+
+                </div>
+
+                <div class="information-item">
+
+                  <span>Total amount</span>
+
+                  <strong class="order-total">
+
+                    {{ order.totalAmount | number:'1.2-2' }} ₾
+
+                  </strong>
+
+                </div>
+
+              </div>
+
+              <div class="order-footer">
+
+                <span class="recipient">
+
+                  Recipient: {{ order.recipientName }}
+
+                </span>
+
+                <a
+                  [routerLink]="['/account/orders', order.id]"
+                  class="button button-outline"
+                >
+
+                  View order details
+
+                  <lucide-icon
+                    [img]="ArrowRightIcon"
+                    [size]="17"
+                    [strokeWidth]="1.5"
+                  ></lucide-icon>
+
+                </a>
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+        <!-- Pagination -->
+
+        @if (data.totalPages > 1) {
+
+          <nav
+            class="pagination"
+            aria-label="Order history pagination"
+          >
+
+            <button
+              type="button"
+              class="pagination-button"
+              [disabled]="!data.hasPreviousPage || isLoading()"
+              (click)="previousPage()"
+              aria-label="Previous page"
+            >
+
+              <lucide-icon
+                [img]="ChevronLeftIcon"
+                [size]="19"
+              ></lucide-icon>
+
+              Previous
+
+            </button>
+
+            <span class="page-indicator">
+
+              Page {{ data.pageNumber }} of {{ data.totalPages }}
+
+            </span>
+
+            <button
+              type="button"
+              class="pagination-button"
+              [disabled]="!data.hasNextPage || isLoading()"
+              (click)="nextPage()"
+              aria-label="Next page"
+            >
+
+              Next
+
+              <lucide-icon
+                [img]="ChevronRightIcon"
+                [size]="19"
+              ></lucide-icon>
+
+            </button>
+
+          </nav>
+
+        }
+
+      }
+
+    }
+
+    <!-- Bottom Message -->
+
+    <div class="bottom-message">
+
+      <span class="eyebrow">
+        DESIGNED FOR LIVING
+      </span>
+
+      <h2>
+        Thoughtful pieces.
+        <em>Lasting impressions.</em>
+      </h2>
+
+    </div>
+
+  </div>
+
+</section>

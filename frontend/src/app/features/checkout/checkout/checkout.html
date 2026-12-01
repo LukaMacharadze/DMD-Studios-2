@@ -1,0 +1,797 @@
+
+<section class="checkout-page">
+
+  <div class="container">
+
+    <!-- Breadcrumbs -->
+
+    <nav class="checkout-breadcrumbs" aria-label="Breadcrumb">
+
+      <a routerLink="/">Home</a>
+      <span>/</span>
+
+      <a routerLink="/cart">Shopping cart</a>
+      <span>/</span>
+
+      <span aria-current="page">Checkout</span>
+
+    </nav>
+
+    <!-- Page Heading -->
+
+    <header class="checkout-heading">
+
+      <span class="section-label">
+        THE FINAL DETAILS
+      </span>
+
+      <h1>Checkout<span>.</span></h1>
+
+      <p>
+        One step closer to a space that feels like home.
+      </p>
+
+    </header>
+
+    <!-- Checkout Progress -->
+
+    <div class="checkout-steps">
+
+      <a routerLink="/cart" class="checkout-step completed">
+
+        <span class="step-number">
+          <lucide-icon
+            [img]="CheckCircleIcon"
+            [size]="18"
+          ></lucide-icon>
+        </span>
+
+        <span>Shopping cart</span>
+
+      </a>
+
+      <div class="step-line"></div>
+
+      <div class="checkout-step active" aria-current="step">
+
+        <span class="step-number">02</span>
+        <span>Checkout</span>
+
+      </div>
+
+      <div class="step-line"></div>
+
+      <div class="checkout-step">
+
+        <span class="step-number">03</span>
+        <span>Confirmation</span>
+
+      </div>
+
+    </div>
+
+    <!-- Loading State -->
+
+    @if (createdOrder(); as order) {
+      <div class="checkout-state" role="status">
+        <h2>Order {{ order.orderNumber }} created.</h2>
+        @if (isSubmitting()) {
+          <p>Registering payment and updating your cart...</p>
+        } @else if (paymentCreated()) {
+          <button type="button" class="primary-button" (click)="openConfirmation()">View confirmation</button>
+        } @else {
+          <p role="alert">{{ submissionError() }}</p>
+          <button type="button" class="primary-button" (click)="retryPayment()">Retry payment registration</button>
+        }
+      </div>
+    } @else if (uncertainOrder()) {
+      <div class="checkout-state" role="alert">
+        <h2>Order status could not be confirmed.</h2>
+        <p>{{ submissionError() }}</p>
+        <a routerLink="/" class="primary-button">Return home</a>
+      </div>
+    } @else if (isCartLoading() && !cart()) {
+
+      <div class="checkout-state" role="status">
+
+        <lucide-icon
+          [img]="RefreshIcon"
+          [size]="32"
+          class="checkout-spinner"
+        ></lucide-icon>
+
+        <h2>Preparing your checkout</h2>
+
+        <p>Please wait a moment.</p>
+
+      </div>
+
+    } @else if (cartError()) {
+
+      <div class="checkout-state" role="alert">
+
+        <lucide-icon
+          [img]="AlertCircleIcon"
+          [size]="36"
+        ></lucide-icon>
+
+        <h2>Unable to load your cart</h2>
+
+        <p>{{ cartError() }}</p>
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="isCartLoading()"
+          (click)="refreshCart()"
+        >
+          Try again
+        </button>
+
+      </div>
+
+    } @else if (!cart() || isEmpty()) {
+
+      <div class="checkout-state">
+
+        <lucide-icon
+          [img]="ShoppingBagIcon"
+          [size]="42"
+          [strokeWidth]="1.2"
+        ></lucide-icon>
+
+        <h2>Your cart is empty.</h2>
+
+        <p>Add something beautiful before checking out.</p>
+
+        <a routerLink="/catalog" class="primary-button">
+          Explore the collection
+        </a>
+
+      </div>
+
+    } @else if (hasUnavailableItems()) {
+
+      <div class="checkout-state" role="alert">
+
+        <lucide-icon
+          [img]="AlertCircleIcon"
+          [size]="36"
+        ></lucide-icon>
+
+        <h2>Your cart needs attention.</h2>
+
+        <p>
+          Some items are no longer available in the
+          requested quantity.
+        </p>
+
+        <a routerLink="/cart" class="primary-button">
+          Return to cart
+        </a>
+
+      </div>
+
+    } @else {
+
+      <form
+        class="checkout-layout"
+        [formGroup]="checkoutForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+      >
+
+        <div class="checkout-content">
+
+          <!-- Customer Information -->
+
+          <section class="checkout-section">
+
+            <div class="section-heading">
+
+              <span class="section-number">01</span>
+
+              <div>
+                <h2>Contact information</h2>
+                <p>Tell us who will receive your order.</p>
+              </div>
+
+              <lucide-icon
+                [img]="UserIcon"
+                [size]="24"
+                [strokeWidth]="1.4"
+                class="section-icon"
+              ></lucide-icon>
+
+            </div>
+
+            <div class="form-grid">
+
+              <div class="form-field">
+
+                <label for="recipientName">
+                  Full name <span>*</span>
+                </label>
+
+                <input
+                  id="recipientName"
+                  type="text"
+                  formControlName="recipientName"
+                  autocomplete="name"
+                  placeholder="First and last name"
+                  [class.invalid]="isFieldInvalid('recipientName')"
+                />
+
+                @if (isFieldInvalid('recipientName')) {
+
+                  <small class="field-error">
+                    Please enter a valid full name.
+                  </small>
+
+                }
+
+              </div>
+
+              <div class="form-field">
+
+                <label for="recipientPhone">
+                  Phone number <span>*</span>
+                </label>
+
+                <input
+                  id="recipientPhone"
+                  type="tel"
+                  formControlName="recipientPhone"
+                  autocomplete="tel"
+                  placeholder="+995 5XX XXX XXX"
+                  [class.invalid]="isFieldInvalid('recipientPhone')"
+                />
+
+                @if (isFieldInvalid('recipientPhone')) {
+
+                  <small class="field-error">
+                    Please enter a valid phone number.
+                  </small>
+
+                }
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- Shipping Address -->
+
+          <section class="checkout-section">
+
+            <div class="section-heading">
+
+              <span class="section-number">02</span>
+
+              <div>
+                <h2>Shipping address</h2>
+                <p>Where should we deliver your order?</p>
+              </div>
+
+              <lucide-icon
+                [img]="MapPinIcon"
+                [size]="24"
+                [strokeWidth]="1.4"
+                class="section-icon"
+              ></lucide-icon>
+
+            </div>
+
+            <div class="form-grid">
+
+              <div class="form-field full-width">
+
+                <label for="country">Country</label>
+
+                <input
+                  id="country"
+                  type="text"
+                  value="Georgia"
+                  readonly
+                />
+
+              </div>
+
+              <div class="form-field full-width">
+
+                <label for="shippingCity">
+                  City <span>*</span>
+                </label>
+
+                <input
+                  id="shippingCity"
+                  type="text"
+                  formControlName="shippingCity"
+                  autocomplete="address-level2"
+                  placeholder="e.g. Tbilisi"
+                  [class.invalid]="isFieldInvalid('shippingCity')"
+                />
+
+                @if (isFieldInvalid('shippingCity')) {
+
+                  <small class="field-error">
+                    Please enter your city.
+                  </small>
+
+                }
+
+              </div>
+
+              <div class="form-field full-width">
+
+                <label for="shippingAddress">
+                  Street address <span>*</span>
+                </label>
+
+                <input
+                  id="shippingAddress"
+                  type="text"
+                  formControlName="shippingAddress"
+                  autocomplete="street-address"
+                  placeholder="Street, building, apartment"
+                  [class.invalid]="isFieldInvalid('shippingAddress')"
+                />
+
+                @if (isFieldInvalid('shippingAddress')) {
+
+                  <small class="field-error">
+                    Please enter your shipping address.
+                  </small>
+
+                }
+
+              </div>
+
+              <div class="form-field full-width">
+
+                <label for="customerNote">
+                  Order notes
+                  <small>(optional)</small>
+                </label>
+
+                <textarea
+                  id="customerNote"
+                  formControlName="customerNote"
+                  rows="4"
+                  maxlength="500"
+                  placeholder="Special delivery instructions..."
+                ></textarea>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- Delivery Method -->
+
+          <section class="checkout-section">
+
+            <div class="section-heading">
+
+              <span class="section-number">03</span>
+
+              <div>
+                <h2>Delivery method</h2>
+                <p>Choose the option that suits you.</p>
+              </div>
+
+              <lucide-icon
+                [img]="TruckIcon"
+                [size]="24"
+                [strokeWidth]="1.4"
+                class="section-icon"
+              ></lucide-icon>
+
+            </div>
+
+            @if (isDeliveryLoading()) {
+
+              <div class="inline-state">
+
+                <lucide-icon
+                  [img]="RefreshIcon"
+                  [size]="20"
+                  class="checkout-spinner"
+                ></lucide-icon>
+
+                Loading delivery options...
+
+              </div>
+
+            } @else if (deliveryError()) {
+
+              <div class="inline-state error-state">
+
+                <span>{{ deliveryError() }}</span>
+
+                <button
+                  type="button"
+                  (click)="loadDeliveryMethods()"
+                >
+                  Try again
+                </button>
+
+              </div>
+
+            } @else if (deliveryMethods().length === 0) {
+
+              <p class="inline-state">
+                No delivery methods are currently available.
+              </p>
+
+            } @else {
+
+              <div
+                class="selection-list"
+                role="radiogroup"
+                aria-label="Delivery method"
+              >
+
+                @for (method of deliveryMethods(); track method.id) {
+
+                  <label
+                    class="selection-card"
+                    [class.selected]="isDeliverySelected(method.id)"
+                  >
+
+                    <input
+                      type="radio"
+                      formControlName="deliveryMethodId"
+                      [value]="method.id"
+                    />
+
+                    <span class="selection-content">
+
+                      <strong>{{ method.name }}</strong>
+
+                      <small>
+                        {{ formatDeliveryEstimate(method) }}
+                      </small>
+
+                      @if (method.description) {
+
+                        <small>{{ method.description }}</small>
+
+                      }
+
+                    </span>
+
+                    <span class="selection-price">
+
+                      @if (method.price === 0) {
+
+                        Free
+
+                      } @else {
+
+                        {{ method.price | number:'1.2-2' }} ₾
+
+                      }
+
+                    </span>
+
+                  </label>
+
+                }
+
+              </div>
+
+              @if (isFieldInvalid('deliveryMethodId')) {
+
+                <small class="field-error">
+                  Please select a delivery method.
+                </small>
+
+              }
+
+            }
+
+          </section>
+
+          <!-- Payment Method -->
+
+          <section class="checkout-section">
+
+            <div class="section-heading">
+
+              <span class="section-number">04</span>
+
+              <div>
+                <h2>Payment method</h2>
+                <p>Select your preferred way to pay.</p>
+              </div>
+
+              <lucide-icon
+                [img]="CreditCardIcon"
+                [size]="24"
+                [strokeWidth]="1.4"
+                class="section-icon"
+              ></lucide-icon>
+
+            </div>
+
+            <div
+              class="selection-list"
+              role="radiogroup"
+              aria-label="Payment method"
+            >
+
+              @for (method of paymentMethods; track method.value) {
+
+                <label
+                  class="selection-card"
+                  [class.selected]="selectedPayment() === method.value"
+                >
+
+                  <input
+                    type="radio"
+                    formControlName="paymentMethod"
+                    [value]="method.value"
+                  />
+
+                  <span class="selection-content">
+
+                    <strong>{{ method.title }}</strong>
+
+                    <small>{{ method.description }}</small>
+
+                  </span>
+
+                  <lucide-icon
+                    [img]="method.icon"
+                    [size]="24"
+                    [strokeWidth]="1.4"
+                    class="payment-icon"
+                  ></lucide-icon>
+
+                </label>
+
+              }
+
+            </div>
+
+            @if (selectedPayment() === PaymentMethod.TestOnlinePayment) {
+
+              <div class="payment-notice">
+
+                <lucide-icon
+                  [img]="ShieldCheckIcon"
+                  [size]="20"
+                ></lucide-icon>
+
+                <p>
+                  This is a test payment method.
+                  No real payment will be processed.
+                </p>
+
+              </div>
+
+            }
+
+          </section>
+
+          <a routerLink="/cart" class="back-to-cart">
+
+            <lucide-icon
+              [img]="ArrowLeftIcon"
+              [size]="18"
+            ></lucide-icon>
+
+            Return to shopping cart
+
+          </a>
+
+        </div>
+
+        <!-- Order Summary -->
+
+        <aside class="checkout-summary">
+
+          <span class="section-label">
+            YOUR SELECTION
+          </span>
+
+          <h2>Order summary</h2>
+
+          <p class="summary-item-count">
+            {{ totalQuantity() }}
+            {{ totalQuantity() === 1 ? 'item' : 'items' }}
+          </p>
+
+          <div class="summary-products">
+
+            @for (item of items(); track item.id) {
+
+              <div class="summary-product">
+
+                <div class="summary-product-icon">
+
+                  <lucide-icon
+                    [img]="PackageIcon"
+                    [size]="24"
+                    [strokeWidth]="1.2"
+                  ></lucide-icon>
+
+                </div>
+
+                <div class="summary-product-info">
+
+                  <strong>{{ item.productName }}</strong>
+
+                  <small>Quantity: {{ item.quantity }}</small>
+
+                </div>
+
+                <strong class="summary-product-price">
+
+                  {{ item.totalPrice | number:'1.2-2' }} ₾
+
+                </strong>
+
+              </div>
+
+            }
+
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-details">
+
+            <div class="summary-row">
+
+              <span>Subtotal</span>
+
+              <strong>
+                {{ subtotal() | number:'1.2-2' }} ₾
+              </strong>
+
+            </div>
+
+            <div
+              class="summary-row"
+              [class.discount-row]="hasDiscount()"
+            >
+
+              <span>Discount</span>
+
+              <strong>
+
+                @if (hasDiscount()) {
+                  -
+                }
+
+                {{ discountAmount() | number:'1.2-2' }} ₾
+
+              </strong>
+
+            </div>
+
+            <div class="summary-row">
+
+              <span>Delivery</span>
+
+              @if (selectedDelivery()) {
+
+                <strong>
+                  {{ deliveryPrice() | number:'1.2-2' }} ₾
+                </strong>
+
+              } @else {
+
+                <small>Select delivery</small>
+
+              }
+
+            </div>
+
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-total">
+
+            <div>
+
+              <span>Estimated total</span>
+
+              @if (!selectedDelivery()) {
+
+                <small>Excluding delivery</small>
+
+              }
+
+            </div>
+
+            <strong>
+
+              {{ estimatedTotal() | number:'1.2-2' }} ₾
+
+            </strong>
+
+          </div>
+
+          <button
+            type="submit"
+            class="place-order-button"
+            [disabled]="isSubmitting() || !canCheckout() || isDeliveryLoading() || !!deliveryError() || deliveryMethods().length === 0"
+          >
+
+            <span>{{ isSubmitting() ? 'Placing order...' : 'Place order' }}</span>
+
+            <lucide-icon
+              [img]="ArrowRightIcon"
+              [size]="20"
+              [strokeWidth]="1.5"
+            ></lucide-icon>
+
+          </button>
+
+          @if (submitted() && !isFormReady()) {
+
+            <p class="summary-error" role="alert">
+
+              Please complete all required information.
+
+            </p>
+
+          }
+
+          @if (submissionError()) {
+            <p class="summary-error" role="alert">{{ submissionError() }}</p>
+          }
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-benefit">
+
+            <lucide-icon
+              [img]="ShieldCheckIcon"
+              [size]="23"
+              [strokeWidth]="1.4"
+            ></lucide-icon>
+
+            <div>
+
+              <strong>Account-protected checkout</strong>
+
+              <small>Your order is linked to your account.</small>
+
+            </div>
+
+          </div>
+
+          <div class="summary-benefit">
+
+            <lucide-icon
+              [img]="TruckIcon"
+              [size]="23"
+              [strokeWidth]="1.4"
+            ></lucide-icon>
+
+            <div>
+
+              <strong>Nationwide delivery</strong>
+
+              <small>Delivery across Georgia.</small>
+
+            </div>
+
+          </div>
+
+        </aside>
+
+      </form>
+
+    }
+
+  </div>
+
+</section>

@@ -1,0 +1,113 @@
+<footer class="footer">
+  <div class="container">
+
+    <!-- Footer call to action -->
+    <div class="footer-intro">
+      <div class="footer-intro-content">
+        <span class="footer-eyebrow">
+          THE ART OF EVERYDAY LIVING
+        </span>
+
+        <h2>Make room for <em>better living.</em></h2>
+
+        <p>Timeless design. Everyday comfort.</p>
+      </div>
+
+      <a
+        routerLink="/catalog"
+        class="footer-explore"
+        aria-label="Explore our furniture collection"
+      >
+        <lucide-icon
+          [img]="ArrowIcon"
+          [size]="36"
+          [strokeWidth]="1.2"
+        ></lucide-icon>
+      </a>
+    </div>
+
+    <!-- Footer main content -->
+    <div class="footer-grid">
+
+      <!-- Brand -->
+      <div class="footer-brand-column">
+        <a
+          routerLink="/"
+          class="footer-brand"
+          aria-label="DMD Studios home"
+        >
+          <span class="footer-brand-name">
+            DMD<span>.</span>
+          </span>
+
+          <span class="footer-brand-caption">
+            STUDIOS
+          </span>
+        </a>
+
+        <p class="footer-description">
+          Thoughtfully designed furniture for
+          contemporary living. Discover pieces
+          that make every space feel like home.
+        </p>
+      </div>
+
+      <!-- Explore -->
+      <nav class="footer-column" aria-label="Explore">
+        <h3>Explore</h3>
+
+        @for (link of exploreLinks; track link.path) {
+          <a [routerLink]="link.path">
+            {{ link.label }}
+          </a>
+        }
+      </nav>
+
+      <!-- Customer care -->
+      <nav class="footer-column" aria-label="Customer care">
+        <h3>Customer care</h3>
+
+        @for (link of customerLinks; track link.path) {
+          <a [routerLink]="link.path">
+            {{ link.label }}
+          </a>
+        }
+      </nav>
+
+      <!-- Location -->
+      <div class="footer-column">
+        <h3>Location</h3>
+
+        <div class="footer-location">
+          <lucide-icon
+            [img]="LocationIcon"
+            [size]="18"
+            [strokeWidth]="1.5"
+          ></lucide-icon>
+
+          <span>Tbilisi, Georgia</span>
+        </div>
+
+        <p>Delivery across Georgia</p>
+
+        <a routerLink="/contact">
+          Get in touch
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Footer bottom -->
+    <div class="footer-bottom">
+      <p>
+        &copy; {{ currentYear }} DMD Studios.
+        All rights reserved.
+      </p>
+
+      <span class="footer-signature">
+        Designed for living.
+      </span>
+    </div>
+
+  </div>
+</footer>

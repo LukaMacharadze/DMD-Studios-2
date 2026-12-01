@@ -1,0 +1,782 @@
+<section class="order-details-page">
+
+  <div class="container">
+
+    <!-- Breadcrumb -->
+
+    <nav class="breadcrumb">
+
+      <a routerLink="/">Home</a>
+
+      <span>/</span>
+
+      <a routerLink="/account/orders">
+        My orders
+      </a>
+
+      <span>/</span>
+
+      <span>Order details</span>
+
+    </nav>
+
+    <!-- Loading -->
+
+    @if (isLoading()) {
+
+      <div class="state-panel">
+
+        <lucide-icon
+          [img]="RefreshIcon"
+          [size]="30"
+          class="spinner"
+        />
+
+        <h2>Loading your order</h2>
+
+        <p>Please wait a moment.</p>
+
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <!-- Error -->
+
+      <div class="state-panel">
+
+        <lucide-icon
+          [img]="AlertCircleIcon"
+          [size]="36"
+        />
+
+        <h2>Unable to load order</h2>
+
+        <p>{{ errorMessage() }}</p>
+
+        <button
+          class="button button-primary"
+          (click)="loadOrder()"
+        >
+          Try again
+        </button>
+
+        <a
+          routerLink="/account/orders"
+          class="back-link"
+        >
+          Back to my orders
+        </a>
+
+      </div>
+
+    } @else if (order(); as currentOrder) {
+
+      <!-- Heading -->
+
+      <header class="page-header">
+
+        <a
+          routerLink="/account/orders"
+          class="back-link"
+        >
+
+          <lucide-icon
+            [img]="ArrowLeftIcon"
+            [size]="16"
+          />
+
+          Back to my orders
+
+        </a>
+
+        <div class="heading-row">
+
+          <div>
+
+            <span class="eyebrow">
+              YOUR PURCHASE
+            </span>
+
+            <h1>Order details.</h1>
+
+            <p class="order-number">
+              {{ currentOrder.orderNumber }}
+            </p>
+
+            <p class="order-date">
+
+              Placed on
+              {{ currentOrder.createdAt | date:'dd MMMM yyyy, HH:mm' }}
+
+            </p>
+
+          </div>
+
+          <span
+            class="status-badge"
+            [class]="getStatusClass(currentOrder.status)"
+          >
+
+            <span class="status-dot"></span>
+
+            {{ currentOrder.status }}
+
+          </span>
+
+        </div>
+
+      </header>
+
+      @if (successMessage()) {
+
+        <div class="success-message">
+
+          <lucide-icon
+            [img]="CheckCircleIcon"
+            [size]="20"
+          />
+
+          {{ successMessage() }}
+
+        </div>
+
+      }
+
+      <div class="details-layout">
+
+        <div class="details-content">
+
+          <!-- Order items -->
+
+          <section class="panel">
+
+            <div class="panel-heading">
+
+              <lucide-icon
+                [img]="PackageIcon"
+                [size]="23"
+                [strokeWidth]="1.5"
+              />
+
+              <div>
+
+                <h2>Order items</h2>
+
+                <p>
+                  {{ currentOrder.totalQuantity }}
+                  item(s) in your order
+                </p>
+
+              </div>
+
+            </div>
+
+            <div class="order-items">
+
+              @for (
+                item of currentOrder.items;
+                track item.id
+              ) {
+
+                <article class="order-item">
+
+                  <div class="product-placeholder">
+
+                    <lucide-icon
+                      [img]="PackageIcon"
+                      [size]="28"
+                      [strokeWidth]="1.2"
+                    />
+
+                  </div>
+
+                  <div class="product-information">
+
+                    <h3>{{ item.productName }}</h3>
+
+                    <span class="sku">
+                      SKU: {{ item.productSku }}
+                    </span>
+
+                    <p>
+                      {{ item.unitPrice | number:'1.2-2' }} ₾
+                      × {{ item.quantity }}
+                    </p>
+
+                    @if (item.discountAmount > 0) {
+
+                      <span class="discount-text">
+
+                        Discount:
+                        -{{ item.discountAmount | number:'1.2-2' }} ₾
+
+                      </span>
+
+                    }
+
+                  </div>
+
+                  <div class="product-price">
+
+                    {{ item.totalPrice | number:'1.2-2' }} ₾
+
+                  </div>
+
+                </article>
+
+              } @empty {
+
+                <p class="muted">
+                  No order items available.
+                </p>
+
+              }
+
+            </div>
+
+          </section>
+
+          <!-- Delivery -->
+
+          <section class="panel">
+
+            <div class="panel-heading">
+
+              <lucide-icon
+                [img]="TruckIcon"
+                [size]="23"
+                [strokeWidth]="1.5"
+              />
+
+              <div>
+
+                <h2>Delivery information</h2>
+
+                <p>Your shipping and recipient details</p>
+
+              </div>
+
+            </div>
+
+            <div class="information-grid">
+
+              <div class="information-field">
+
+                <span>Recipient</span>
+
+                <strong>
+                  {{ currentOrder.recipientName }}
+                </strong>
+
+              </div>
+
+              <div class="information-field">
+
+                <span>Phone number</span>
+
+                <strong>
+                  {{ currentOrder.recipientPhone }}
+                </strong>
+
+              </div>
+
+              <div class="information-field">
+
+                <span>Delivery method</span>
+
+                <strong>
+                  {{ currentOrder.deliveryMethodName }}
+                </strong>
+
+              </div>
+
+              <div class="information-field">
+
+                <span>City</span>
+
+                <strong>
+                  {{ currentOrder.shippingCity }}
+                </strong>
+
+              </div>
+
+              <div class="information-field full-width">
+
+                <span>Shipping address</span>
+
+                <strong>
+                  {{ currentOrder.shippingAddress }}
+                </strong>
+
+              </div>
+
+              @if (currentOrder.customerNote) {
+
+                <div class="information-field full-width">
+
+                  <span>Customer note</span>
+
+                  <strong>
+                    {{ currentOrder.customerNote }}
+                  </strong>
+
+                </div>
+
+              }
+
+            </div>
+
+          </section>
+
+          <!-- Payment -->
+
+          <section class="panel">
+
+            <div class="panel-heading">
+
+              <lucide-icon
+                [img]="CreditCardIcon"
+                [size]="23"
+                [strokeWidth]="1.5"
+              />
+
+              <div>
+
+                <h2>Payment information</h2>
+
+                <p>Your payment method and status</p>
+
+              </div>
+
+            </div>
+
+            @if (isPaymentLoading()) {
+
+              <p class="muted">
+                Loading payment information...
+              </p>
+
+            } @else if (payment(); as currentPayment) {
+
+              <div class="information-grid">
+
+                <div class="information-field">
+
+                  <span>Payment method</span>
+
+                  <strong>
+                    {{ getPaymentMethodLabel(currentPayment.paymentMethod) }}
+                  </strong>
+
+                </div>
+
+                <div class="information-field">
+
+                  <span>Payment status</span>
+
+                  <span
+                    class="status-badge"
+                    [class]="getStatusClass(currentPayment.status)"
+                  >
+
+                    <span class="status-dot"></span>
+
+                    {{ currentPayment.status }}
+
+                  </span>
+
+                </div>
+
+                <div class="information-field">
+
+                  <span>Payment amount</span>
+
+                  <strong>
+
+                    {{ currentPayment.amount | number:'1.2-2' }}
+                    {{ currentPayment.currency }}
+
+                  </strong>
+
+                </div>
+
+                @if (currentPayment.paidAt) {
+
+                  <div class="information-field">
+
+                    <span>Paid on</span>
+
+                    <strong>
+
+                      {{ currentPayment.paidAt | date:'dd MMM yyyy, HH:mm' }}
+
+                    </strong>
+
+                  </div>
+
+                }
+
+                @if (currentPayment.transactionId) {
+
+                  <div class="information-field full-width">
+
+                    <span>Transaction ID</span>
+
+                    <strong>
+
+                      {{ currentPayment.transactionId }}
+
+                    </strong>
+
+                  </div>
+
+                }
+
+              </div>
+
+            } @else {
+
+              <p class="muted">
+                {{ paymentError() }}
+              </p>
+
+              <button
+                class="text-button"
+                (click)="loadPayment()"
+              >
+                Refresh payment information
+              </button>
+
+            }
+
+          </section>
+
+          <!-- Status history -->
+
+          <section class="panel">
+
+            <div class="panel-heading">
+
+              <lucide-icon
+                [img]="ClockIcon"
+                [size]="23"
+                [strokeWidth]="1.5"
+              />
+
+              <div>
+
+                <h2>Order history</h2>
+
+                <p>Follow the progress of your purchase</p>
+
+              </div>
+
+            </div>
+
+            <div class="timeline">
+
+              @for (
+                history of currentOrder.statusHistory;
+                track history.id
+              ) {
+
+                <div class="timeline-item">
+
+                  <div class="timeline-marker"></div>
+
+                  <div class="timeline-content">
+
+                    <h3>{{ history.newStatus }}</h3>
+
+                    <span class="timeline-date">
+
+                      {{ history.createdAt | date:'dd MMM yyyy, HH:mm' }}
+
+                    </span>
+
+                    @if (history.comment) {
+
+                      <p>{{ history.comment }}</p>
+
+                    }
+
+                  </div>
+
+                </div>
+
+              } @empty {
+
+                <p class="muted">
+                  No status history available.
+                </p>
+
+              }
+
+            </div>
+
+          </section>
+
+        </div>
+
+        <!-- Sidebar -->
+
+        <aside class="sidebar">
+
+          <section class="panel summary-panel">
+
+            <span class="eyebrow">
+              YOUR PURCHASE
+            </span>
+
+            <h2>Order summary</h2>
+
+            <p class="summary-description">
+              A breakdown of your order.
+            </p>
+
+            <div class="summary-rows">
+
+              <div class="summary-row">
+
+                <span>Subtotal</span>
+
+                <strong>
+
+                  {{ currentOrder.subtotal | number:'1.2-2' }} ₾
+
+                </strong>
+
+              </div>
+
+              <div class="summary-row">
+
+                <span>Discount</span>
+
+                <strong class="discount-text">
+
+                  -{{ currentOrder.discountAmount | number:'1.2-2' }} ₾
+
+                </strong>
+
+              </div>
+
+              <div class="summary-row">
+
+                <span>Delivery</span>
+
+                <strong>
+
+                  {{ currentOrder.deliveryFee | number:'1.2-2' }} ₾
+
+                </strong>
+
+              </div>
+
+              <div class="summary-row">
+
+                <span>Tax</span>
+
+                <strong>
+
+                  {{ currentOrder.taxAmount | number:'1.2-2' }} ₾
+
+                </strong>
+
+              </div>
+
+            </div>
+
+            <div class="summary-total">
+
+              <span>Total amount</span>
+
+              <strong>
+
+                {{ currentOrder.totalAmount | number:'1.2-2' }} ₾
+
+              </strong>
+
+            </div>
+
+            <div class="summary-actions">
+
+              <a
+                routerLink="/catalog"
+                class="button button-primary"
+              >
+
+                Continue shopping
+
+                <lucide-icon
+                  [img]="ArrowRightIcon"
+                  [size]="17"
+                />
+
+              </a>
+
+              <a
+                routerLink="/account/orders"
+                class="button button-secondary"
+              >
+
+                My orders
+
+                <lucide-icon
+                  [img]="PackageIcon"
+                  [size]="17"
+                />
+
+              </a>
+
+              @if (canCancel()) {
+
+                <button
+                  class="button button-danger"
+                  (click)="openCancelDialog()"
+                  [disabled]="isCancelling()"
+                >
+
+                  Cancel order
+
+                  <lucide-icon
+                    [img]="XCircleIcon"
+                    [size]="17"
+                  />
+
+                </button>
+
+              }
+
+            </div>
+
+          </section>
+
+          <div class="help-panel">
+
+            <lucide-icon
+              [img]="CheckCircleIcon"
+              [size]="22"
+              [strokeWidth]="1.4"
+            />
+
+            <div>
+
+              <h3>Thank you for choosing DMD.</h3>
+
+              <p>
+
+                Thoughtfully designed furniture,
+                delivered with care.
+
+              </p>
+
+            </div>
+
+          </div>
+
+        </aside>
+
+      </div>
+
+      <div class="page-footer">
+
+        <span class="eyebrow">
+          DESIGNED FOR LIVING
+        </span>
+
+        <h2>
+
+          Beautiful spaces begin
+          <em>with thoughtful choices.</em>
+
+        </h2>
+
+        <a routerLink="/catalog">
+          Explore our collection
+        </a>
+
+      </div>
+
+    }
+
+  </div>
+
+  <!-- Cancel confirmation -->
+
+  @if (showCancelDialog()) {
+
+    <div class="dialog-backdrop">
+
+      <section
+        class="cancel-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cancel-dialog-title"
+      >
+
+        <div class="dialog-icon">
+
+          <lucide-icon
+            [img]="AlertCircleIcon"
+            [size]="30"
+            [strokeWidth]="1.5"
+          />
+
+        </div>
+
+        <h2 id="cancel-dialog-title">
+          Cancel your order?
+        </h2>
+
+        <p>
+
+          Are you sure you want to cancel this order?
+          This action cannot be undone.
+
+        </p>
+
+        @if (actionError()) {
+
+          <div class="action-error">
+            {{ actionError() }}
+          </div>
+
+        }
+
+        <div class="dialog-actions">
+
+          <button
+            class="button button-secondary"
+            (click)="closeCancelDialog()"
+            [disabled]="isCancelling()"
+          >
+            Keep order
+          </button>
+
+          <button
+            class="button button-confirm-danger"
+            (click)="cancelOrder()"
+            [disabled]="isCancelling()"
+          >
+
+            @if (isCancelling()) {
+
+              Cancelling...
+
+            } @else {
+
+              Confirm cancellation
+
+            }
+
+          </button>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  }
+
+</section>

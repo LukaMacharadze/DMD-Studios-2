@@ -1,0 +1,134 @@
+<section class="featured-products">
+  <div class="container">
+
+    <!-- Section heading -->
+    <div class="section-header">
+
+      <div class="section-heading">
+        <span class="section-eyebrow">
+          <span class="eyebrow-line"></span>
+          THE DMD SELECTION
+        </span>
+
+        <h2 class="section-title">
+          Selected <em>for you.</em>
+        </h2>
+
+        <p class="section-description">
+          Thoughtfully selected pieces that bring comfort,
+          character and timeless elegance into your home.
+        </p>
+      </div>
+
+      <a routerLink="/catalog" class="view-all-link">
+        <span>Explore all products</span>
+
+        <lucide-icon
+          [img]="ArrowIcon"
+          [size]="20"
+          [strokeWidth]="1.5"
+        ></lucide-icon>
+      </a>
+
+    </div>
+
+    <!-- Loading state -->
+    @if (isLoading()) {
+
+      <div
+        class="products-grid"
+        aria-busy="true"
+        aria-label="Loading featured products"
+      >
+        @for (item of [1, 2, 3, 4]; track item) {
+
+          <div class="product-skeleton" aria-hidden="true">
+
+            <div class="skeleton-image"></div>
+
+            <div class="skeleton-content">
+              <div class="skeleton-category"></div>
+              <div class="skeleton-name"></div>
+              <div class="skeleton-price"></div>
+            </div>
+
+          </div>
+
+        }
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <!-- Error state -->
+      <div class="section-state" role="alert">
+
+        <span class="state-label">
+          SOMETHING WENT WRONG
+        </span>
+
+        <h3>Unable to load products.</h3>
+
+        <p>{{ errorMessage() }}</p>
+
+        <button
+          type="button"
+          class="retry-button"
+          (click)="loadProducts()"
+        >
+          Try again
+        </button>
+
+      </div>
+
+    } @else if (products().length === 0) {
+
+      <!-- Empty state -->
+      <div class="section-state">
+
+        <span class="state-label">
+          COMING SOON
+        </span>
+
+        <h3>New favourites are on the way.</h3>
+
+        <p>
+          Discover our full collection while we prepare
+          our next selection of featured products.
+        </p>
+
+        <a routerLink="/catalog" class="retry-button">
+          Browse collection
+        </a>
+
+      </div>
+
+    } @else {
+
+      <!-- Products -->
+      <div class="products-grid">
+
+        @for (product of products(); track product.id) {
+
+          <app-product-card
+            [product]="product"
+          ></app-product-card>
+
+        }
+
+      </div>
+
+    }
+
+    <!-- Section footer -->
+    <div class="section-footer">
+      <span class="footer-line"></span>
+
+      <span class="footer-caption">
+        Considered design. Everyday living.
+      </span>
+
+      <span class="footer-line"></span>
+    </div>
+
+  </div>
+</section>

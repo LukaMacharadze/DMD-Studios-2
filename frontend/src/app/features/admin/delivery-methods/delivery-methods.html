@@ -1,0 +1,457 @@
+<section class="delivery-page">
+
+  <!-- Page Heading -->
+
+  <div class="page-heading">
+
+    <div>
+      <span class="eyebrow">OPERATIONS</span>
+      <h1>Delivery Methods</h1>
+      <p>Manage delivery options and shipping prices.</p>
+    </div>
+
+    <button
+      class="btn btn-primary"
+      [disabled]="loading() || saving() || deleting()"
+      (click)="openCreate()">
+
+      + Add method
+
+    </button>
+
+  </div>
+
+  <!-- Alerts -->
+
+  @if (success()) {
+    <div class="alert alert-success">
+      {{ success() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-error">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Statistics -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <span class="stat-label">Total methods</span>
+
+      <strong class="stat-value">
+        {{ totalMethods() }}
+      </strong>
+
+      <span class="stat-description">
+        All delivery options
+      </span>
+
+    </div>
+
+    <div class="stat-card">
+
+      <span class="stat-label">Active methods</span>
+
+      <strong class="stat-value positive">
+        {{ activeMethods() }}
+      </strong>
+
+      <span class="stat-description">
+        Available during checkout
+      </span>
+
+    </div>
+
+    <div class="stat-card">
+
+      <span class="stat-label">Inactive methods</span>
+
+      <strong class="stat-value inactive">
+        {{ inactiveMethods() }}
+      </strong>
+
+      <span class="stat-description">
+        Hidden from customers
+      </span>
+
+    </div>
+
+  </div>
+
+  <!-- Create / Edit Form -->
+
+  @if (showForm()) {
+
+    <div class="panel">
+
+      <div class="panel-heading">
+
+        <div>
+
+          <span class="eyebrow">DELIVERY MANAGEMENT</span>
+
+          <h2>
+            {{ editingId() !== null
+              ? 'Edit delivery method'
+              : 'Create delivery method' }}
+          </h2>
+
+          <p>Configure delivery details and availability.</p>
+
+        </div>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="saving()"
+          (click)="closeForm()">
+
+          Close
+
+        </button>
+
+      </div>
+
+      <form (ngSubmit)="save()">
+
+        <div class="form-grid">
+
+          <div class="field full-width">
+
+            <label for="methodName">Name *</label>
+
+            <input
+              id="methodName"
+              type="text"
+              name="name"
+              [(ngModel)]="form.name"
+              placeholder="Standard Delivery"
+              required
+              [disabled]="saving()">
+
+          </div>
+
+          <div class="field full-width">
+
+            <label for="description">Description</label>
+
+            <textarea
+              id="description"
+              name="description"
+              [(ngModel)]="form.description"
+              placeholder="Enter delivery method description..."
+              rows="4"
+              [disabled]="saving()">
+            </textarea>
+
+          </div>
+
+          <div class="field">
+
+            <label for="price">Price (GEL) *</label>
+
+            <input
+              id="price"
+              type="number"
+              name="price"
+              [(ngModel)]="form.price"
+              min="0"
+              step="0.01"
+              required
+              [disabled]="saving()">
+
+            <span class="field-hint">
+              Enter 0 for free delivery.
+            </span>
+
+          </div>
+
+          <div class="field">
+
+            <label for="minDays">
+              Minimum delivery days *
+            </label>
+
+            <input
+              id="minDays"
+              type="number"
+              name="estimatedMinDays"
+              [(ngModel)]="form.estimatedMinDays"
+              min="0"
+              step="1"
+              required
+              [disabled]="saving()">
+
+          </div>
+
+          <div class="field">
+
+            <label for="maxDays">
+              Maximum delivery days *
+            </label>
+
+            <input
+              id="maxDays"
+              type="number"
+              name="estimatedMaxDays"
+              [(ngModel)]="form.estimatedMaxDays"
+              min="0"
+              step="1"
+              required
+              [disabled]="saving()">
+
+          </div>
+
+          <div class="field full-width">
+
+            <label class="checkbox-field">
+
+              <input
+                type="checkbox"
+                name="isActive"
+                [(ngModel)]="form.isActive"
+                [disabled]="saving()">
+
+              <div>
+
+                <strong>Active delivery method</strong>
+
+                <span>
+                  Make this delivery option available to customers.
+                </span>
+
+              </div>
+
+            </label>
+
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="saving() || loading() || deleting()">
+
+            {{ saving() ? 'Saving...' : 'Save changes' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="saving()"
+            (click)="closeForm()">
+
+            Cancel
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  }
+
+  <!-- Delivery Methods List -->
+
+  <div class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+
+        <h2>Delivery methods</h2>
+
+        <p>
+          {{ filteredMethods().length }} delivery methods found.
+        </p>
+
+      </div>
+
+      <button
+        class="btn btn-secondary"
+        [disabled]="loading() || saving() || deleting()"
+        (click)="loadMethods()">
+
+        Refresh
+
+      </button>
+
+    </div>
+
+    <!-- Filters -->
+
+    <div class="filters">
+
+      <input
+        type="search"
+        aria-label="Search delivery methods"
+        placeholder="Search delivery methods..."
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)">
+
+      <select
+        aria-label="Filter by status"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)">
+
+        <option value="all">All statuses</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+
+      </select>
+
+      <button
+        class="btn btn-secondary"
+        (click)="resetFilters()">
+
+        Reset
+
+      </button>
+
+    </div>
+
+    <!-- Table -->
+
+    @if (loading()) {
+
+      <div class="empty-state">
+        Loading delivery methods...
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Price</th>
+              <th>Delivery time</th>
+              <th>Status</th>
+              <th>Created at</th>
+              <th>Actions</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (item of filteredMethods(); track item.id) {
+
+              <tr
+                [class.selected-row]="editingId() === item.id">
+
+                <td class="method-name">
+                  {{ item.name }}
+                </td>
+
+                <td class="description-cell">
+                  {{ item.description || '—' }}
+                </td>
+
+                <td class="price-cell">
+
+                  @if (item.price === 0) {
+
+                    <span class="free-delivery">Free</span>
+
+                  } @else {
+
+                    {{ item.price | number:'1.2-2' }} GEL
+
+                  }
+
+                </td>
+
+                <td class="delivery-time">
+                  {{ getDeliveryTime(item) }}
+                </td>
+
+                <td>
+
+                  <span
+                    class="status"
+                    [class.status-active]="item.isActive"
+                    [class.status-inactive]="!item.isActive">
+
+                    {{ item.isActive ? 'Active' : 'Inactive' }}
+
+                  </span>
+
+                </td>
+
+                <td class="date-cell">
+
+                  {{ item.createdAt | date:'dd MMM yyyy' }}
+
+                </td>
+
+                <td>
+
+                  <div class="table-actions">
+
+                    <button
+                      class="btn btn-secondary btn-small"
+                      [disabled]="saving() || deleting()"
+                      (click)="openEdit(item)">
+
+                      Edit
+
+                    </button>
+
+                    @if (isAdmin()) {
+
+                      <button
+                        class="btn btn-danger btn-small"
+                        [disabled]="saving() || deleting()"
+                        (click)="deleteMethod(item)">
+
+                        Delete
+
+                      </button>
+
+                    }
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="7" class="empty-state">
+                  No delivery methods found.
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  </div>
+
+</section>

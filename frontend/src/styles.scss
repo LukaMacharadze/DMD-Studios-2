@@ -1,0 +1,48 @@
+@use './styles/tokens';
+@use './styles/reset';
+@use './styles/global';
+@use './styles/components';
+
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+@import '@fontsource/playfair-display/400.css';
+@import '@fontsource/playfair-display/500.css';
+@import '@fontsource/playfair-display/600.css';
+@import '@fontsource/playfair-display/700.css';
+@import '@fontsource/playfair-display/400-italic.css';
+
+
+// ============================================
+// Scroll Reveal Animations
+// ============================================
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+
+  transition:
+    opacity 800ms cubic-bezier(0.2, 0.65, 0.3, 1),
+    transform 800ms cubic-bezier(0.2, 0.65, 0.3, 1);
+
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.scroll-reveal.is-revealed,
+.scroll-reveal:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+// Accessibility
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    transition-delay: 0ms;
+  }
+}

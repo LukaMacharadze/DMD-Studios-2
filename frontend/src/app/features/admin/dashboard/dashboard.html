@@ -1,0 +1,383 @@
+<section class="dashboard-page">
+
+  <!-- Heading -->
+
+  <header class="dashboard-heading">
+
+    <div>
+
+      <span class="eyebrow">OVERVIEW</span>
+
+      <h1>Dashboard</h1>
+
+      <p>
+        Welcome back, {{ userName() }}.
+        Here is your store overview.
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="refresh-button"
+      [disabled]="isLoading()"
+      (click)="loadDashboard()"
+    >
+
+      <lucide-icon
+        [img]="RefreshIcon"
+        [size]="16"
+      ></lucide-icon>
+
+      Refresh
+
+    </button>
+
+  </header>
+
+  <!-- Loading -->
+
+  @if (isLoading()) {
+
+    <div class="dashboard-state">
+
+      Loading dashboard statistics...
+
+    </div>
+
+  } @else if (errorMessage()) {
+
+    <div class="dashboard-state error-state">
+
+      <p>{{ errorMessage() }}</p>
+
+      <button
+        type="button"
+        class="refresh-button"
+        (click)="loadDashboard()"
+      >
+        Try again
+      </button>
+
+    </div>
+
+  } @else {
+
+    <!-- Statistics -->
+
+    <div class="statistics-grid">
+
+      <article class="stat-card">
+
+        <div class="stat-heading">
+
+          <span>Total products</span>
+
+          <div class="stat-icon">
+
+            <lucide-icon
+              [img]="ProductsIcon"
+              [size]="21"
+            ></lucide-icon>
+
+          </div>
+
+        </div>
+
+        <strong>{{ totalProducts() }}</strong>
+
+        <p>Products in your catalog</p>
+
+      </article>
+
+      @if (isAdmin()) {
+
+        <article class="stat-card">
+
+          <div class="stat-heading">
+
+            <span>Total orders</span>
+
+            <div class="stat-icon">
+
+              <lucide-icon
+                [img]="OrdersIcon"
+                [size]="21"
+              ></lucide-icon>
+
+            </div>
+
+          </div>
+
+          <strong>{{ totalOrders() }}</strong>
+
+          <p>All customer orders</p>
+
+        </article>
+
+        <article class="stat-card">
+
+          <div class="stat-heading">
+
+            <span>Sales value</span>
+
+            <div class="stat-icon">
+
+              <lucide-icon
+                [img]="RevenueIcon"
+                [size]="21"
+              ></lucide-icon>
+
+            </div>
+
+          </div>
+
+          <strong>
+            {{ totalRevenue() | number:'1.2-2' }} ₾
+          </strong>
+
+          <p>Paid and fulfilled order value</p>
+
+        </article>
+
+      }
+
+      <article class="stat-card">
+
+        <div class="stat-heading">
+
+          <span>Low stock</span>
+
+          <div class="stat-icon warning-icon">
+
+            <lucide-icon
+              [img]="WarningIcon"
+              [size]="21"
+            ></lucide-icon>
+
+          </div>
+
+        </div>
+
+        <strong>{{ lowStockCount() }}</strong>
+
+        <p>Products requiring attention</p>
+
+      </article>
+
+      <article class="stat-card">
+
+        <div class="stat-heading">
+
+          <span>Out of stock</span>
+
+          <div class="stat-icon danger-icon">
+
+            <lucide-icon
+              [img]="WarehouseIcon"
+              [size]="21"
+            ></lucide-icon>
+
+          </div>
+
+        </div>
+
+        <strong>{{ outOfStockCount() }}</strong>
+
+        <p>Products currently unavailable</p>
+
+      </article>
+
+    </div>
+
+    <!-- Recent Orders -->
+
+    @if (isAdmin()) {
+
+      <section class="dashboard-panel">
+
+        <div class="panel-heading">
+
+          <h2>Recent orders</h2>
+
+          <p>Latest customer orders.</p>
+
+        </div>
+
+        @if (recentOrders().length === 0) {
+
+          <div class="empty-state">
+            No orders found.
+          </div>
+
+        } @else {
+
+          <div class="table-wrapper">
+
+            <table>
+
+              <thead>
+
+                <tr>
+
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Total</th>
+
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                @for (order of recentOrders(); track order.id) {
+
+                  <tr>
+
+                    <td class="primary-cell">
+                      {{ order.orderNumber }}
+                    </td>
+
+                    <td>
+                      {{ order.customerName }}
+                    </td>
+
+                    <td>
+                      {{ order.createdAt | date:'dd MMM yyyy' }}
+                    </td>
+
+                    <td>
+
+                      <span
+                        class="status-badge"
+                        [class.pending]="order.status === 'Pending'"
+                        [class.paid]="order.status === 'Paid'"
+                        [class.processing]="order.status === 'Processing'"
+                        [class.shipped]="order.status === 'Shipped'"
+                        [class.delivered]="order.status === 'Delivered'"
+                        [class.cancelled]="order.status === 'Cancelled'"
+                      >
+
+                        {{ order.status }}
+
+                      </span>
+
+                    </td>
+
+                    <td class="primary-cell">
+
+                      {{ order.totalAmount | number:'1.2-2' }} ₾
+
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        }
+
+      </section>
+
+    }
+
+    <!-- Low Stock -->
+
+    <section class="dashboard-panel">
+
+      <div class="panel-heading">
+
+        <h2>Low stock alerts</h2>
+
+        <p>Products that have reached their minimum stock level.</p>
+
+      </div>
+
+      @if (lowStockProducts().length === 0) {
+
+        <div class="empty-state">
+
+          All products are above their minimum stock level.
+
+        </div>
+
+      } @else {
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+
+              <tr>
+
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Quantity</th>
+                <th>Minimum stock</th>
+                <th>Status</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              @for (item of lowStockProducts(); track item.id) {
+
+                <tr>
+
+                  <td class="primary-cell">
+
+                    {{ item.productName }}
+
+                  </td>
+
+                  <td>{{ item.productSku }}</td>
+
+                  <td>{{ item.quantity }}</td>
+
+                  <td>{{ item.minimumStock }}</td>
+
+                  <td>
+
+                    @if (item.isOutOfStock) {
+
+                      <span class="status-badge cancelled">
+                        Out of stock
+                      </span>
+
+                    } @else {
+
+                      <span class="status-badge pending">
+                        Low stock
+                      </span>
+
+                    }
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      }
+
+    </section>
+
+  }
+
+</section>

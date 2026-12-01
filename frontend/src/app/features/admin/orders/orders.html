@@ -1,0 +1,598 @@
+<section class="orders-page">
+
+  <div class="page-heading">
+
+    <div>
+      <span class="eyebrow">OPERATIONS</span>
+      <h1>Orders</h1>
+      <p>Manage customer orders and fulfillment.</p>
+    </div>
+
+    <button
+      class="btn btn-secondary"
+      [disabled]="loading() || saving()"
+      (click)="loadOrders()">
+
+      Refresh
+
+    </button>
+
+  </div>
+
+  @if (success()) {
+    <div class="alert alert-success">
+      {{ success() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-error">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Orders List -->
+
+  <div class="panel">
+
+    <div class="panel-heading">
+      <div>
+        <h2>All orders</h2>
+        <p>{{ totalCount() }} orders found.</p>
+      </div>
+    </div>
+
+    <!-- Filters -->
+
+    <form
+      class="filters"
+      (ngSubmit)="applyFilters()">
+
+      <input
+        type="search"
+        name="search"
+        [(ngModel)]="search"
+        placeholder="Search orders...">
+
+      <select
+        name="statusFilter"
+        [(ngModel)]="statusFilter">
+
+        <option value="">All statuses</option>
+
+        @for (status of statuses; track status) {
+          <option [value]="status">
+            {{ status }}
+          </option>
+        }
+
+      </select>
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="loading() || saving()">
+
+        Search
+
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="loading() || saving()"
+        (click)="resetFilters()">
+
+        Reset
+
+      </button>
+
+    </form>
+
+    <!-- Orders Table -->
+
+    @if (loading()) {
+
+      <div class="empty-state">
+        Loading orders...
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (order of orders(); track order.id) {
+
+              <tr
+                [class.selected-row]="
+                  selectedOrder()?.id === order.id
+                ">
+
+                <td class="order-number">
+                  {{ order.orderNumber }}
+                </td>
+
+                <td>
+
+                  <div class="customer-name">
+                    {{ order.customerName }}
+                  </div>
+
+                  <div class="muted">
+                    {{ order.customerEmail }}
+                  </div>
+
+                </td>
+
+                <td>
+                  {{ order.createdAt | date:'dd MMM yyyy' }}
+                </td>
+
+                <td class="price">
+                  {{ order.totalAmount | number:'1.2-2' }} ₾
+                </td>
+
+                <td>
+
+                  <span
+                    class="status"
+                    [ngClass]="getStatusClass(order.status)">
+
+                    {{ order.status }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <button
+                    class="btn btn-secondary btn-small"
+                    [disabled]="detailsLoading() || saving()"
+                    (click)="viewOrder(order.id)">
+
+                    View
+
+                  </button>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="6" class="empty-state">
+                  No orders found.
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Pagination -->
+
+      <div class="pagination">
+
+        <span class="muted">
+          Page {{ pageNumber() }} of {{ totalPages() || 1 }}
+        </span>
+
+        <div class="pagination-actions">
+
+          <button
+            class="btn btn-secondary"
+            [disabled]="pageNumber() <= 1 || saving()"
+            (click)="previousPage()">
+
+            Previous
+
+          </button>
+
+          <button
+            class="btn btn-secondary"
+            [disabled]="pageNumber() >= totalPages() || saving()"
+            (click)="nextPage()">
+
+            Next
+
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+  <!-- Order Details -->
+
+  @if (detailsLoading()) {
+
+    <div class="panel empty-state">
+      Loading order details...
+    </div>
+
+  }
+
+  @if (selectedOrder(); as order) {
+
+    <div class="panel">
+
+      <div class="panel-heading">
+
+        <div>
+
+          <span class="eyebrow">ORDER DETAILS</span>
+
+          <h2>{{ order.orderNumber }}</h2>
+
+          <p>
+            Placed on
+            {{ order.createdAt | date:'dd MMM yyyy, HH:mm' }}
+          </p>
+
+        </div>
+
+        <div class="heading-actions">
+
+          <span
+            class="status"
+            [ngClass]="getStatusClass(order.status)">
+
+            {{ order.status }}
+
+          </span>
+
+          <button
+            class="btn btn-secondary"
+            [disabled]="saving()"
+            (click)="closeDetails()">
+
+            Close
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Customer and Shipping -->
+
+      <div class="details-grid">
+
+        <div class="detail-card">
+
+          <h3>Customer information</h3>
+
+          <div class="detail-line">
+            <span>Name</span>
+            <strong>{{ order.customerName }}</strong>
+          </div>
+
+          <div class="detail-line">
+            <span>Email</span>
+            <strong>{{ order.customerEmail }}</strong>
+          </div>
+
+          <div class="detail-line">
+            <span>Recipient</span>
+            <strong>{{ order.recipientName }}</strong>
+          </div>
+
+          <div class="detail-line">
+            <span>Phone</span>
+            <strong>{{ order.recipientPhone }}</strong>
+          </div>
+
+        </div>
+
+        <div class="detail-card">
+
+          <h3>Shipping information</h3>
+
+          <div class="detail-line">
+            <span>City</span>
+            <strong>{{ order.shippingCity }}</strong>
+          </div>
+
+          <div class="detail-line">
+            <span>Address</span>
+            <strong>{{ order.shippingAddress }}</strong>
+          </div>
+
+          <div class="detail-line">
+            <span>Delivery method</span>
+            <strong>{{ order.deliveryMethodName }}</strong>
+          </div>
+
+          @if (order.customerNote) {
+
+            <div class="customer-note">
+
+              <span>Customer note</span>
+              <p>{{ order.customerNote }}</p>
+
+            </div>
+
+          }
+
+        </div>
+
+      </div>
+
+      <!-- Ordered Products -->
+
+      <div class="details-section">
+
+        <h3>Ordered products</h3>
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Unit price</th>
+                <th>Quantity</th>
+                <th>Discount</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (item of order.items; track item.id) {
+
+                <tr>
+
+                  <td class="customer-name">
+                    {{ item.productName }}
+                  </td>
+
+                  <td>{{ item.productSku }}</td>
+
+                  <td>
+                    {{ item.unitPrice | number:'1.2-2' }} ₾
+                  </td>
+
+                  <td>{{ item.quantity }}</td>
+
+                  <td>
+                    {{ item.discountAmount | number:'1.2-2' }} ₾
+                  </td>
+
+                  <td class="price">
+                    {{ item.totalPrice | number:'1.2-2' }} ₾
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+      <!-- Status Update and Summary -->
+
+      <div class="details-grid details-section">
+
+        <div class="detail-card">
+
+          <h3>Update order status</h3>
+
+          @if (
+            order.status === 'Cancelled' ||
+            order.status === 'Delivered'
+          ) {
+
+            <p class="muted">
+              This order has reached a final status.
+            </p>
+
+          } @else {
+
+            <form
+              class="status-form"
+              (ngSubmit)="updateStatus()">
+
+              <div class="field">
+
+                <label>New status</label>
+
+                <select
+                  name="newStatus"
+                  [(ngModel)]="newStatus"
+                  [disabled]="saving() || detailsLoading()">
+
+                  @for (status of statuses; track status) {
+
+                    <option [value]="status">
+                      {{ status }}
+                    </option>
+
+                  }
+
+                </select>
+
+              </div>
+
+              <div class="field">
+
+                <label>Comment (optional)</label>
+
+                <textarea
+                  name="statusComment"
+                  [(ngModel)]="statusComment"
+                  rows="3"
+                  placeholder="Reason for status change...">
+                </textarea>
+
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="
+                  saving() ||
+                  detailsLoading() ||
+                  newStatus === order.status
+                ">
+
+                {{ saving() ? 'Updating...' : 'Update status' }}
+
+              </button>
+
+            </form>
+
+          }
+
+        </div>
+
+        <div class="detail-card">
+
+          <h3>Order summary</h3>
+
+          <div class="detail-line">
+            <span>Subtotal</span>
+            <strong>
+              {{ order.subtotal | number:'1.2-2' }} ₾
+            </strong>
+          </div>
+
+          <div class="detail-line">
+            <span>Discount</span>
+            <strong>
+              {{ order.discountAmount | number:'1.2-2' }} ₾
+            </strong>
+          </div>
+
+          <div class="detail-line">
+            <span>Delivery fee</span>
+            <strong>
+              {{ order.deliveryFee | number:'1.2-2' }} ₾
+            </strong>
+          </div>
+
+          <div class="detail-line">
+            <span>Tax</span>
+            <strong>
+              {{ order.taxAmount | number:'1.2-2' }} ₾
+            </strong>
+          </div>
+
+          <div class="summary-total">
+            <span>Total</span>
+            <strong>
+              {{ order.totalAmount | number:'1.2-2' }} ₾
+            </strong>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Status History -->
+
+      <div class="details-section">
+
+        <h3>Status history</h3>
+
+        <div class="timeline">
+
+          @for (
+            history of order.statusHistory;
+            track history.id
+          ) {
+
+            <div class="timeline-item">
+
+              <div class="timeline-dot"></div>
+
+              <div class="timeline-content">
+
+                <div class="timeline-heading">
+
+                  @if (history.previousStatus) {
+
+                    <span class="muted">
+                      {{ history.previousStatus }} →
+                    </span>
+
+                  }
+
+                  <span
+                    class="status"
+                    [ngClass]="getStatusClass(history.newStatus)">
+
+                    {{ history.newStatus }}
+
+                  </span>
+
+                </div>
+
+                <p class="muted">
+
+                  {{ history.createdAt | date:'dd MMM yyyy, HH:mm' }}
+
+                  · {{ history.changedByUserName || 'System' }}
+
+                </p>
+
+                @if (history.comment) {
+
+                  <p class="history-comment">
+                    {{ history.comment }}
+                  </p>
+
+                }
+
+              </div>
+
+            </div>
+
+          } @empty {
+
+            <p class="muted">
+              No status history available.
+            </p>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</section>

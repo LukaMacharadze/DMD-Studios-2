@@ -1,0 +1,768 @@
+<section class="users-page">
+
+  <!-- Page Heading -->
+
+  <div class="page-heading">
+
+    <div>
+      <span class="eyebrow">MANAGEMENT</span>
+      <h1>Users Management</h1>
+      <p>Manage customer accounts, roles and access.</p>
+    </div>
+
+    <button
+      class="btn btn-secondary"
+      [disabled]="loading() || saving() || loadingDetails()"
+      (click)="loadUsers()">
+
+      Refresh
+
+    </button>
+
+  </div>
+
+  <!-- Alerts -->
+
+  @if (success()) {
+    <div class="alert alert-success">
+      {{ success() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-error">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Statistics -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <span class="stat-label">
+        Matching users
+      </span>
+
+      <strong class="stat-value">
+        {{ totalCount() }}
+      </strong>
+
+      <span class="stat-description">
+        Users matching current filters
+      </span>
+
+    </div>
+
+    <div class="stat-card">
+
+      <span class="stat-label">
+        Current page
+      </span>
+
+      <strong class="stat-value">
+        {{ totalPages() === 0 ? 0 : pageNumber() }}
+      </strong>
+
+      <span class="stat-description">
+        {{ totalPages() }} pages available
+      </span>
+
+    </div>
+
+    <div class="stat-card">
+
+      <span class="stat-label">
+        Displayed users
+      </span>
+
+      <strong class="stat-value">
+        {{ users().length }}
+      </strong>
+
+      <span class="stat-description">
+        Users on current page
+      </span>
+
+    </div>
+
+  </div>
+
+  <!-- Selected User -->
+
+  @if (loadingDetails()) {
+
+    <div class="panel empty-state">
+      Loading user details...
+    </div>
+
+  }
+
+  @if (selectedUser(); as user) {
+
+    <div class="panel">
+
+      <div class="panel-heading">
+
+        <div>
+
+          <span class="eyebrow">
+            ACCOUNT MANAGEMENT
+          </span>
+
+          <h2>Manage user</h2>
+
+          <p>View account details and manage permissions.</p>
+
+        </div>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="saving()"
+          (click)="closeUser()">
+
+          Close
+
+        </button>
+
+      </div>
+
+      <!-- User Profile -->
+
+      <div class="profile-header">
+
+        <div class="avatar avatar-large">
+          {{ getInitials(user) }}
+        </div>
+
+        <div class="profile-identity">
+
+          <h3>{{ getFullName(user) }}</h3>
+
+          <p>{{ user.email }}</p>
+
+          <div class="role-list">
+
+            @for (role of user.roles; track role) {
+
+              <span
+                class="role-badge"
+                [class.role-admin]="role === 'Admin'"
+                [class.role-manager]="role === 'Manager'">
+
+                {{ role }}
+
+              </span>
+
+            }
+
+          </div>
+
+        </div>
+
+        <span
+          class="status"
+          [class.status-active]="user.isActive"
+          [class.status-inactive]="!user.isActive">
+
+          {{ user.isActive ? 'Active' : 'Inactive' }}
+
+        </span>
+
+      </div>
+
+      <!-- Account Information -->
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+          <span>User ID</span>
+
+          <strong class="user-id">
+            {{ user.id }}
+          </strong>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span>Full name</span>
+
+          <strong>
+            {{ getFullName(user) }}
+          </strong>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span>Email address</span>
+
+          <strong>
+            {{ user.email }}
+          </strong>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span>Phone number</span>
+
+          <strong>
+            {{ user.phoneNumber || 'Not provided' }}
+          </strong>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span>Email verification</span>
+
+          <strong
+            [class.text-positive]="user.emailConfirmed">
+
+            {{ user.emailConfirmed
+              ? 'Confirmed'
+              : 'Not confirmed' }}
+
+          </strong>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span>Lockout status</span>
+
+          <strong
+            [class.text-danger]="user.isLockedOut">
+
+            {{ user.isLockedOut
+              ? 'Locked'
+              : 'Not locked' }}
+
+          </strong>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span>Lockout end</span>
+
+          <strong>
+
+            {{ user.lockoutEnd
+              ? (user.lockoutEnd | date:'dd MMM yyyy, HH:mm')
+              : '—' }}
+
+          </strong>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span>Registration date</span>
+
+          <strong>
+            {{ user.createdAt | date:'dd MMM yyyy, HH:mm' }}
+          </strong>
+
+        </div>
+
+      </div>
+
+      @if (isOwnAccount()) {
+
+        <div class="alert alert-info">
+
+          This is your own account. You cannot change
+          your own roles or account status from this page.
+
+        </div>
+
+      }
+
+      <!-- Roles -->
+
+      <div class="management-section">
+
+        <h3>Account roles</h3>
+
+        <p>Assign permissions to this user.</p>
+
+        <div class="role-options">
+
+          @for (role of availableRoles; track role) {
+
+            <label
+              class="role-option"
+              [class.role-selected]="hasRole(role)">
+
+              <input
+                type="checkbox"
+                [ngModel]="hasRole(role)"
+                (ngModelChange)="toggleRole(role, $event)"
+                [disabled]="isOwnAccount() || saving() || loading()">
+
+              <div>
+
+                <strong>{{ role }}</strong>
+
+                <span>
+
+                  @switch (role) {
+
+                    @case ('Admin') {
+                      Full administrative access.
+                    }
+
+                    @case ('Manager') {
+                      Store and catalog management.
+                    }
+
+                    @case ('Customer') {
+                      Shopping and customer account access.
+                    }
+
+                  }
+
+                </span>
+
+              </div>
+
+            </label>
+
+          }
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            class="btn btn-primary"
+            [disabled]="
+              isOwnAccount() ||
+              saving() ||
+              loading() ||
+              !rolesChanged() ||
+              selectedRoles().length === 0
+            "
+            (click)="saveRoles()">
+
+            {{ saving() ? 'Saving...' : 'Save roles' }}
+
+          </button>
+
+          <button
+            class="btn btn-secondary"
+            [disabled]="saving() || !rolesChanged()"
+            (click)="resetRoles()">
+
+            Reset roles
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Account Status -->
+
+      <div class="management-section">
+
+        <h3>Account status</h3>
+
+        <p>
+          Activate or deactivate this user's account.
+        </p>
+
+        <div class="status-management">
+
+          <div>
+
+            <strong>
+
+              {{ user.isActive
+                ? 'Account is active'
+                : 'Account is inactive' }}
+
+            </strong>
+
+            <p>
+
+              {{ user.isActive
+                ? 'This account is currently enabled.'
+                : 'This account is currently disabled.' }}
+
+            </p>
+
+          </div>
+
+          <button
+            class="btn"
+            [class.btn-danger]="user.isActive"
+            [class.btn-primary]="!user.isActive"
+            [disabled]="isOwnAccount() || saving() || loading()"
+            (click)="toggleUserStatus()">
+
+            {{ saving()
+              ? 'Saving...'
+              : user.isActive
+                ? 'Deactivate account'
+                : 'Activate account' }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- Users List -->
+
+  <div class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+
+        <h2>Registered users</h2>
+
+        <p>
+          {{ totalCount() }} users found.
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- Filters -->
+
+    <form
+      class="filters"
+      (ngSubmit)="applyFilters()">
+
+      <input
+        type="search"
+        name="search"
+        [(ngModel)]="search"
+        placeholder="Search by name or email..."
+        aria-label="Search users">
+
+      <select
+        name="role"
+        [(ngModel)]="roleFilter"
+        aria-label="Filter by role">
+
+        <option value="all">All roles</option>
+        <option value="Admin">Admin</option>
+        <option value="Manager">Manager</option>
+        <option value="Customer">Customer</option>
+
+      </select>
+
+      <select
+        name="status"
+        [(ngModel)]="statusFilter"
+        aria-label="Filter by status">
+
+        <option value="all">All statuses</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+
+      </select>
+
+      <select
+        name="lockout"
+        [(ngModel)]="lockoutFilter"
+        aria-label="Filter by lockout">
+
+        <option value="all">All lockout statuses</option>
+        <option value="locked">Locked</option>
+        <option value="unlocked">Not locked</option>
+
+      </select>
+
+      <select
+        name="email"
+        [(ngModel)]="emailFilter"
+        aria-label="Filter by email verification">
+
+        <option value="all">All email statuses</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="unconfirmed">Not confirmed</option>
+
+      </select>
+
+      <div class="filter-actions">
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="loading() || saving() || loadingDetails()">
+
+          Apply filters
+
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="loading() || saving() || loadingDetails()"
+          (click)="resetFilters()">
+
+          Reset
+
+        </button>
+
+      </div>
+
+    </form>
+
+    <!-- Table -->
+
+    @if (loading()) {
+
+      <div class="empty-state">
+        Loading users...
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>User</th>
+              <th>Roles</th>
+              <th>Status</th>
+              <th>Email</th>
+              <th>Lockout</th>
+              <th>Registered</th>
+              <th>Actions</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (user of users(); track user.id) {
+
+              <tr
+                [class.selected-row]="selectedUser()?.id === user.id">
+
+                <td>
+
+                  <div class="user-cell">
+
+                    <div class="avatar">
+                      {{ getInitials(user) }}
+                    </div>
+
+                    <div class="user-identity">
+
+                      <strong>
+
+                        {{ getFullName(user) }}
+
+                        @if (user.id === currentUserId()) {
+
+                          <span class="you-label">
+                            You
+                          </span>
+
+                        }
+
+                      </strong>
+
+                      <span>{{ user.email }}</span>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+                <td>
+
+                  <div class="role-list">
+
+                    @for (role of user.roles; track role) {
+
+                      <span
+                        class="role-badge"
+                        [class.role-admin]="role === 'Admin'"
+                        [class.role-manager]="role === 'Manager'">
+
+                        {{ role }}
+
+                      </span>
+
+                    } @empty {
+
+                      <span class="muted">No roles</span>
+
+                    }
+
+                  </div>
+
+                </td>
+
+                <td>
+
+                  <span
+                    class="status"
+                    [class.status-active]="user.isActive"
+                    [class.status-inactive]="!user.isActive">
+
+                    {{ user.isActive
+                      ? 'Active'
+                      : 'Inactive' }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <span
+                    [class.text-positive]="user.emailConfirmed"
+                    [class.muted]="!user.emailConfirmed">
+
+                    {{ user.emailConfirmed
+                      ? 'Confirmed'
+                      : 'Unconfirmed' }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <span
+                    [class.text-danger]="user.isLockedOut"
+                    [class.muted]="!user.isLockedOut">
+
+                    {{ user.isLockedOut
+                      ? 'Locked'
+                      : 'Not locked' }}
+
+                  </span>
+
+                </td>
+
+                <td class="date-cell">
+
+                  {{ user.createdAt | date:'dd MMM yyyy' }}
+
+                </td>
+
+                <td>
+
+                  <button
+                    class="btn btn-secondary btn-small"
+                    [disabled]="loadingDetails() || saving()"
+                    (click)="openUser(user)">
+
+                    Manage
+
+                  </button>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="7" class="empty-state">
+                  No users found.
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+    <!-- Pagination -->
+
+    <div class="pagination">
+
+      <span class="pagination-info">
+
+        Showing {{ showingFrom() }}–{{ showingTo() }}
+        of {{ totalCount() }} users
+
+      </span>
+
+      <div class="pagination-controls">
+
+        <select
+          aria-label="Users per page"
+          [ngModel]="pageSize()"
+          (ngModelChange)="changePageSize($event)"
+          [disabled]="loading() || saving() || loadingDetails()">
+
+          <option [ngValue]="10">10 per page</option>
+          <option [ngValue]="20">20 per page</option>
+          <option [ngValue]="50">50 per page</option>
+
+        </select>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="
+            !hasPreviousPage() ||
+            loading() ||
+            saving() ||
+            loadingDetails()
+          "
+          (click)="previousPage()">
+
+          Previous
+
+        </button>
+
+        <span class="page-indicator">
+
+          {{ totalPages() === 0 ? 0 : pageNumber() }}
+          / {{ totalPages() }}
+
+        </span>
+
+        <button
+          class="btn btn-secondary"
+          [disabled]="
+            !hasNextPage() ||
+            loading() ||
+            saving() ||
+            loadingDetails()
+          "
+          (click)="nextPage()">
+
+          Next
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

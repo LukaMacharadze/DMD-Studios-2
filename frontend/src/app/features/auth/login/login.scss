@@ -1,0 +1,11 @@
+@use '../auth-shared';
+
+.auth-page {
+  min-height: 760px;
+}
+
+@media (max-width: 768px) {
+  .auth-page {
+    min-height: auto;
+  }
+}

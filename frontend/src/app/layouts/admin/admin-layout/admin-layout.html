@@ -1,0 +1,230 @@
+<div class="admin-layout">
+
+  @if (sidebarOpen()) {
+
+    <div
+      class="sidebar-overlay"
+      (click)="closeSidebar()"
+    ></div>
+
+  }
+
+  <!-- Sidebar -->
+
+  <aside
+    class="admin-sidebar"
+    [class.is-open]="sidebarOpen()"
+  >
+
+    <!-- Brand -->
+
+    <div class="sidebar-brand">
+
+      <a
+        routerLink="/admin/dashboard"
+        class="brand"
+        (click)="closeSidebar()"
+      >
+
+        <span class="brand-name">
+          DMD<span>.</span>
+        </span>
+
+        <span class="brand-caption">
+          ADMINISTRATION
+        </span>
+
+      </a>
+
+      <button
+        type="button"
+        class="sidebar-close"
+        aria-label="Close sidebar"
+        (click)="closeSidebar()"
+      >
+
+        <lucide-icon
+          [img]="CloseIcon"
+          [size]="22"
+        ></lucide-icon>
+
+      </button>
+
+    </div>
+
+    <!-- Navigation -->
+
+    <nav class="sidebar-navigation">
+
+      @for (group of navigation; track group.title) {
+
+        <div class="navigation-group">
+
+          <span class="navigation-title">
+            {{ group.title }}
+          </span>
+
+          @for (item of group.items; track item.path) {
+
+            @if (!item.adminOnly || isAdmin()) {
+
+              @if (item.enabled) {
+
+                <a
+                  [routerLink]="item.path"
+                  routerLinkActive="active"
+                  class="navigation-link"
+                  (click)="closeSidebar()"
+                >
+
+                  <lucide-icon
+                    [img]="item.icon"
+                    [size]="18"
+                    [strokeWidth]="1.6"
+                  ></lucide-icon>
+
+                  <span>{{ item.label }}</span>
+
+                </a>
+
+              } @else {
+
+                <button
+                  type="button"
+                  class="navigation-link disabled"
+                  disabled
+                >
+
+                  <lucide-icon
+                    [img]="item.icon"
+                    [size]="18"
+                    [strokeWidth]="1.6"
+                  ></lucide-icon>
+
+                  <span>{{ item.label }}</span>
+
+                </button>
+
+              }
+
+            }
+
+          }
+
+        </div>
+
+      }
+
+    </nav>
+
+    <!-- Sidebar Footer -->
+
+    <div class="sidebar-footer">
+
+      <a
+        routerLink="/"
+        class="navigation-link"
+        (click)="closeSidebar()"
+      >
+
+        <lucide-icon
+          [img]="ExternalIcon"
+          [size]="18"
+        ></lucide-icon>
+
+        <span>View storefront</span>
+
+      </a>
+
+      <button
+        type="button"
+        class="navigation-link logout-link"
+        (click)="logout()"
+      >
+
+        <lucide-icon
+          [img]="LogoutIcon"
+          [size]="18"
+        ></lucide-icon>
+
+        <span>Sign out</span>
+
+      </button>
+
+    </div>
+
+  </aside>
+
+  <!-- Workspace -->
+
+  <div class="admin-workspace">
+
+    <!-- Topbar -->
+
+    <header class="admin-topbar">
+
+      <div class="topbar-left">
+
+        <button
+          type="button"
+          class="mobile-toggle"
+          aria-label="Open sidebar"
+          (click)="toggleSidebar()"
+        >
+
+          <lucide-icon
+            [img]="MenuIcon"
+            [size]="24"
+          ></lucide-icon>
+
+        </button>
+
+        <div class="topbar-heading">
+
+          <strong>DMD Studios</strong>
+
+          <span>Management panel</span>
+
+        </div>
+
+      </div>
+
+      <div class="topbar-user">
+
+        <div class="user-information">
+
+          <strong>{{ userFullName() }}</strong>
+
+          <span>
+            {{ isAdmin() ? 'Administrator' : 'Store Manager' }}
+          </span>
+
+        </div>
+
+        <div class="user-avatar">
+
+          {{ userInitials() }}
+
+        </div>
+
+      </div>
+
+    </header>
+
+    <!-- Page Content -->
+
+    <main class="admin-content">
+
+      <router-outlet></router-outlet>
+
+    </main>
+
+    <footer class="admin-footer">
+
+      <span>DMD Studios — Administration</span>
+
+    </footer>
+
+  </div>
+
+</div>

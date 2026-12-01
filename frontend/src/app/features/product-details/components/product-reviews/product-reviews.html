@@ -1,0 +1,554 @@
+<section class="product-reviews">
+
+  <!-- Heading -->
+
+  <div class="reviews-heading">
+
+    <span class="section-label">
+      THE DMD EXPERIENCE
+    </span>
+
+    <h2>Customer reviews.</h2>
+
+    <p>
+      Discover what our customers think.
+    </p>
+
+  </div>
+
+  <!-- Customer Review Management -->
+
+  @if (isCustomer()) {
+
+    <div class="customer-review-panel">
+
+      <div class="customer-review-heading">
+
+        <div>
+
+          <span class="section-label">
+            YOUR EXPERIENCE
+          </span>
+
+          <h3>
+            {{ myReview() ? 'Your review.' : 'Share your experience.' }}
+          </h3>
+
+          <p>
+            Reviews can be submitted after your order has been delivered.
+          </p>
+
+        </div>
+
+        @if (
+          !isFormOpen() &&
+          !isMyReviewLoading() &&
+          !myReviewLoadError()
+        ) {
+
+          <button
+            type="button"
+            class="review-btn review-btn-primary"
+            [disabled]="isBusy()"
+            (click)="openReviewForm()">
+
+            {{ myReview() ? 'Edit review' : 'Write a review' }}
+
+          </button>
+
+        }
+
+      </div>
+
+      <!-- Success Message -->
+
+      @if (formSuccess()) {
+
+        <div class="review-alert review-alert-success" role="status">
+          {{ formSuccess() }}
+        </div>
+
+      }
+
+      <!-- Error Message -->
+
+      @if (formError()) {
+
+        <div class="review-alert review-alert-error" role="alert">
+          {{ formError() }}
+        </div>
+
+      }
+
+      <!-- Loading -->
+
+      @if (isMyReviewLoading()) {
+
+        <p class="customer-review-message" role="status">
+          Loading your review...
+        </p>
+
+      } @else if (myReviewLoadError()) {
+
+        <button
+          type="button"
+          class="review-btn review-btn-secondary"
+          [disabled]="isBusy()"
+          (click)="retryMyReview()">
+
+          Try again
+
+        </button>
+
+      } @else {
+
+        <!-- Existing Review -->
+
+        @if (myReview(); as review) {
+
+          @if (!isFormOpen()) {
+
+            <div class="my-review-card">
+
+              <div class="my-review-header">
+
+                <div
+                  class="rating-stars"
+                  [attr.aria-label]="review.rating + ' out of 5 stars'">
+
+                  @for (star of stars; track star) {
+
+                    <lucide-icon
+                      [img]="StarIcon"
+                      [size]="20"
+                      [strokeWidth]="1.5"
+                      [class.is-filled]="isStarFilled(star, review.rating)"
+                    ></lucide-icon>
+
+                  }
+
+                  <span class="my-review-rating">
+                    {{ review.rating }}/5
+                  </span>
+
+                </div>
+
+                <span
+                  class="review-status"
+                  [class.status-approved]="review.isApproved"
+                  [class.status-pending]="!review.isApproved">
+
+                  {{ review.isApproved
+                    ? 'Published'
+                    : 'Pending approval' }}
+
+                </span>
+
+              </div>
+
+              <p class="my-review-date">
+
+                Submitted on
+                {{ review.createdAt | date:'MMM d, yyyy' }}
+
+              </p>
+
+              @if (review.comment) {
+
+                <p class="my-review-comment">
+                  {{ review.comment }}
+                </p>
+
+              }
+
+              @if (!review.isApproved) {
+
+                <p class="moderation-note">
+
+                  Your review is awaiting moderation and will become
+                  publicly visible once approved.
+
+                </p>
+
+              }
+
+              <div class="review-form-actions">
+
+                <button
+                  type="button"
+                  class="review-btn review-btn-secondary"
+                  [disabled]="isBusy()"
+                  (click)="openReviewForm()">
+
+                  Edit review
+
+                </button>
+
+                <button
+                  type="button"
+                  class="review-btn review-btn-danger"
+                  [disabled]="isBusy()"
+                  (click)="deleteMyReview()">
+
+                  {{ isDeleting() ? 'Deleting...' : 'Delete review' }}
+
+                </button>
+
+              </div>
+
+            </div>
+
+          }
+
+        }
+
+        <!-- Create / Edit Review Form -->
+
+        @if (isFormOpen()) {
+
+          <form
+            class="review-form"
+            (ngSubmit)="submitReview()">
+
+            <div class="review-form-field">
+
+              <label id="review-rating-label">
+                Your rating *
+              </label>
+
+              <div
+                class="rating-selector"
+                role="group"
+                aria-labelledby="review-rating-label"
+                (mouseleave)="clearHoverRating()">
+
+                @for (star of stars; track star) {
+
+                  <button
+                    type="button"
+                    class="rating-option"
+                    [class.is-selected]="star <= displayedRating()"
+                    [attr.aria-label]="star + ' out of 5 stars'"
+                    [attr.aria-pressed]="selectedRating() === star"
+                    [disabled]="isBusy()"
+                    (mouseenter)="hoverRating(star)"
+                    (click)="selectRating(star)">
+
+                    <lucide-icon
+                      [img]="StarIcon"
+                      [size]="32"
+                      [strokeWidth]="1.4"
+                    ></lucide-icon>
+
+                  </button>
+
+                }
+
+                <span class="selected-rating-text">
+
+                  {{ selectedRating() > 0
+                    ? selectedRating() + ' / 5'
+                    : 'Select a rating' }}
+
+                </span>
+
+              </div>
+
+            </div>
+
+            <div class="review-form-field">
+
+              <label for="review-comment">
+                Your comment
+              </label>
+
+              <textarea
+                id="review-comment"
+                name="comment"
+                rows="5"
+                [(ngModel)]="comment"
+                [disabled]="isBusy()"
+                placeholder="Tell us about your experience with this product..."
+              ></textarea>
+
+            </div>
+
+            <p class="moderation-note">
+
+              Reviews are subject to moderation before being
+              published on the storefront.
+
+            </p>
+
+            <div class="review-form-actions">
+
+              <button
+                type="submit"
+                class="review-btn review-btn-primary"
+                [disabled]="!canSubmit()">
+
+                {{ isSubmitting()
+                  ? 'Saving...'
+                  : myReview()
+                    ? 'Save changes'
+                    : 'Submit review' }}
+
+              </button>
+
+              <button
+                type="button"
+                class="review-btn review-btn-secondary"
+                [disabled]="isBusy()"
+                (click)="closeReviewForm()">
+
+                Cancel
+
+              </button>
+
+            </div>
+
+          </form>
+
+        }
+
+      }
+
+    </div>
+
+  } @else if (!isAuthenticated()) {
+
+    <!-- Guest Message -->
+
+    <div class="customer-review-panel guest-review-panel">
+
+      <div>
+
+        <h3>Share your experience.</h3>
+
+        <p>
+          Sign in to review products from your delivered orders.
+        </p>
+
+      </div>
+
+      <a
+        class="review-btn review-btn-primary"
+        routerLink="/login"
+        [queryParams]="{ returnUrl: returnUrl }">
+
+        Sign in
+
+      </a>
+
+    </div>
+
+  }
+
+  <!-- Public Reviews -->
+
+  @if (isLoading()) {
+
+    <div class="reviews-loading" role="status">
+      Loading customer reviews...
+    </div>
+
+  } @else if (errorMessage()) {
+
+    <div class="reviews-error" role="alert">
+
+      <p>{{ errorMessage() }}</p>
+
+      <button
+        type="button"
+        class="review-btn review-btn-secondary"
+        (click)="refreshPublicReviews()">
+
+        Try again
+
+      </button>
+
+    </div>
+
+  } @else if (hasReviews()) {
+
+    <!-- Rating Summary -->
+
+    <div class="reviews-summary">
+
+      <div class="rating-overview">
+
+        <span class="average-rating">
+          {{ averageRating() | number:'1.1-1' }}
+        </span>
+
+        <div
+          class="rating-stars"
+          [attr.aria-label]="averageRating() + ' out of 5 stars'">
+
+          @for (star of stars; track star) {
+
+            <lucide-icon
+              [img]="StarIcon"
+              [size]="22"
+              [strokeWidth]="1.5"
+              [class.is-filled]="isStarFilled(star, averageRating())"
+            ></lucide-icon>
+
+          }
+
+        </div>
+
+        <span class="rating-count">
+
+          Based on {{ totalReviews() }}
+          {{ totalReviews() === 1 ? 'review' : 'reviews' }}
+
+        </span>
+
+      </div>
+
+      <!-- Rating Distribution -->
+
+      <div class="rating-distribution">
+
+        @for (item of ratingDistribution(); track item.rating) {
+
+          <div class="rating-row">
+
+            <span class="rating-number">
+              {{ item.rating }}
+            </span>
+
+            <lucide-icon
+              [img]="StarIcon"
+              [size]="14"
+              [strokeWidth]="1.5"
+            ></lucide-icon>
+
+            <div class="rating-track">
+
+              <div
+                class="rating-fill"
+                [style.width.%]="item.percentage"
+              ></div>
+
+            </div>
+
+            <span class="rating-row-count">
+              {{ item.count }}
+            </span>
+
+          </div>
+
+        }
+
+      </div>
+
+    </div>
+
+    <!-- Customer Reviews -->
+
+    <div class="reviews-list">
+
+      @for (review of reviews(); track review.id) {
+
+        <article class="review-card">
+
+          <div class="review-header">
+
+            <div class="review-author">
+
+              <div class="review-avatar">
+
+                {{ (review.authorName || 'Customer').charAt(0).toUpperCase() }}
+
+              </div>
+
+              <div class="review-author-information">
+
+                <strong>
+                  {{ review.authorName || 'Customer' }}
+                </strong>
+
+                <span>
+                  {{ review.createdAt | date:'MMM d, yyyy' }}
+                </span>
+
+              </div>
+
+            </div>
+
+            <div
+              class="rating-stars review-stars"
+              [attr.aria-label]="review.rating + ' out of 5 stars'">
+
+              @for (star of stars; track star) {
+
+                <lucide-icon
+                  [img]="StarIcon"
+                  [size]="16"
+                  [strokeWidth]="1.5"
+                  [class.is-filled]="isStarFilled(star, review.rating)"
+                ></lucide-icon>
+
+              }
+
+            </div>
+
+          </div>
+
+          @if (review.comment) {
+
+            <p class="review-comment">
+              {{ review.comment }}
+            </p>
+
+          }
+
+        </article>
+
+      }
+
+    </div>
+
+    @if (totalReviews() > reviews().length) {
+
+      <p class="reviews-note">
+
+        Showing {{ reviews().length }} of
+        {{ totalReviews() }} reviews.
+
+      </p>
+
+    }
+
+  } @else {
+
+    <!-- Empty State -->
+
+    <div class="reviews-empty">
+
+      <div class="reviews-empty-icon">
+
+        <lucide-icon
+          [img]="MessageSquareIcon"
+          [size]="32"
+          [strokeWidth]="1.3"
+        ></lucide-icon>
+
+      </div>
+
+      <h3>No reviews yet.</h3>
+
+      <p>
+
+        Customer reviews will appear here
+        once they are published.
+
+      </p>
+
+    </div>
+
+  }
+
+</section>

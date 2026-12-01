@@ -19,15 +19,37 @@ API რეალიზებულია ASP.NET Core Web API-ის გამ�
 - JWT Authentication
 - Swagger / OpenAPI
 
-### 1.2 ლოკალური მისამართები
+### 1.2 სისტემის მისამართები
+
+#### Development Environment
 
 | კომპონენტი | მისამართი |
 |---|---|
 | Frontend | http://localhost:4200 |
 | Backend | http://localhost:5229 |
 | API Base URL | http://localhost:5229/api |
+| Swagger UI | http://localhost:5229/swagger/index.html |
 
-Production გარემოს მისამართები განისაზღვრება სისტემის განთავსების შემდეგ.
+#### Production Environment
+
+| კომპონენტი | მისამართი |
+|---|---|
+| Frontend | https://dmd-studios.onrender.com |
+| Backend | https://dmd-studios-api.onrender.com |
+| API Base URL | https://dmd-studios-api.onrender.com/api |
+| Swagger UI | https://dmd-studios-api.onrender.com/swagger/index.html |
+| OpenAPI JSON | https://dmd-studios-api.onrender.com/swagger/v1/swagger.json |
+| GitHub | https://github.com/LukaMacharadze/DMD-Studios-2 |
+
+Frontend და Backend განთავსებულია Render-ის
+ღრუბლოვან პლატფორმაზე.
+
+Production მონაცემთა ბაზისთვის გამოიყენება Neon PostgreSQL.
+
+Production გარემოში API მოთხოვნები სრულდება HTTPS პროტოკოლის გამოყენებით.
+
+Frontend-ისა და Backend-ის ურთიერთქმედება უზრუნველყოფილია
+შესაბამისი CORS კონფიგურაციით.
 
 ### 1.3 მონაცემთა გაცვლის ფორმატი
 
@@ -1594,6 +1616,19 @@ Base Route: /api/users
 Swagger / OpenAPI გამოიყენება REST API-ის ტექნიკური
 დოკუმენტაციისა და Endpoint-ების შემოწმებისთვის.
 
+Swagger UI ხელმისაწვდომია როგორც Development,
+ასევე Production გარემოში.
+
+### 26.1 Swagger-ის მისამართები
+
+| გარემო | მისამართი |
+|---|---|
+| Development | http://localhost:5229/swagger/index.html |
+| Production | https://dmd-studios-api.onrender.com/swagger/index.html |
+| OpenAPI JSON | https://dmd-studios-api.onrender.com/swagger/v1/swagger.json |
+
+### 26.2 Swagger-ის ფუნქციონალი
+
 Swagger-ის საშუალებით შესაძლებელია:
 
 - Endpoint-ების დათვალიერება.
@@ -1605,16 +1640,31 @@ Swagger-ის საშუალებით შესაძლებელი�
 - HTTP პასუხებისა და სტატუსის კოდების შემოწმება.
 - Backend-ის ტესტირება Frontend-ისგან დამოუკიდებლად.
 
+### 26.3 JWT ავტორიზაცია Swagger-ში
+
 JWT ავთენტიფიკაციის გამოყენების ძირითადი პროცესი:
 
 1. POST /api/auth/login მოთხოვნის შესრულება.
 2. AuthResponse-იდან Token-ის მიღება.
-3. Swagger-ის ავტორიზაციის ფუნქციის გამოყენება.
-4. დაცული Endpoint-ის არჩევა.
-5. მოთხოვნის შესრულება შესაბამისი მომხმარებლის უფლებებით.
+3. Swagger-ის Authorize ფუნქციის გამოყენება.
+4. JWT Access Token-ის მითითება.
+5. დაცული Endpoint-ის არჩევა.
+6. მოთხოვნის შესრულება შესაბამისი მომხმარებლის უფლებებით.
 
-Swagger UI-ის ხელმისაწვდომობა და მისამართი დამოკიდებულია
-API-ის გარემოსა და შესაბამის კონფიგურაციაზე.
+Swagger-ის საჯარო ხელმისაწვდომობა არ აუქმებს
+API Endpoint-ების ავთენტიფიკაციისა და ავტორიზაციის მოთხოვნებს.
+
+დაცულ Endpoint-ებზე წვდომა კვლავ დამოკიდებულია
+JWT Token-სა და მომხმარებლის შესაბამის როლებზე.
+
+### 26.4 Production გარემო
+
+Swagger UI განთავსებულია Backend-ის საჯარო მისამართზე
+და ხელმისაწვდომია HTTPS პროტოკოლის საშუალებით.
+
+Backend-ის უფასო ჰოსტინგის სპეციფიკიდან გამომდინარე,
+უმოქმედობის პერიოდის შემდეგ პირველ მოთხოვნას
+შესაძლოა დამატებითი დრო დასჭირდეს.
 
 ## 27. API უსაფრთხოება
 
@@ -1693,7 +1743,18 @@ DTO მოდელები განთავსებულია:
   წარმოდგენილია URL ველებით.
 - API-ის ყველა ოპერაციას აუცილებელი არ არის გააჩნდეს
   დამოუკიდებელი Frontend გვერდი.
-- Production მისამართები დაემატება განთავსების დასრულების შემდეგ.
+- Backend განთავსებულია Render-ის უფასო Web Service-ზე.
+- უმოქმედობის პერიოდის შემდეგ Backend-ის პირველი მოთხოვნის
+  შესრულებას შესაძლოა დამატებითი დრო დასჭირდეს.
+- ატვირთული ფაილების მუდმივი შენახვა არ არის გარანტირებული
+  Backend სერვისის გადატვირთვის ან ხელახალი განთავსების შემთხვევაში.
+- Production მონაცემთა ბაზა განთავსებულია Neon PostgreSQL-ზე.
+- პროექტი განკუთვნილია სადიპლომო დემონსტრირებისთვის
+  და არა რეალური კომერციული ტრანზაქციებისთვის.
+
+სისტემის არქიტექტურა იძლევა მომავალში მუდმივი ფაილური
+საცავის, რეალური გადახდის სისტემისა და დამატებითი
+სერვისების ინტეგრაციის შესაძლებლობას.
 
 ## 30. დოკუმენტის სტატუსი
 
@@ -1705,12 +1766,23 @@ DTO მოდელები განთავსებულია:
 
 თარიღი: 01.12.2026
 
-სტატუსი: განახლებულია რეალიზებული API-ის მიხედვით.
+სტატუსი: დასრულებული და განახლებული Production გარემოს მიხედვით.
 
 დოკუმენტაცია ეფუძნება პროექტის Controller და DTO მოდელებს.
 
+Backend განთავსებულია Render-ის ღრუბლოვან პლატფორმაზე.
+
+Production მონაცემთა ბაზისთვის გამოიყენება Neon PostgreSQL.
+
 API-ის დამატებითი ტექნიკური დეტალები წარმოდგენილია
 Swagger / OpenAPI დოკუმენტაციაში.
+
+საჯარო რესურსები:
+
+- Frontend: https://dmd-studios.onrender.com
+- Backend: https://dmd-studios-api.onrender.com
+- Swagger: https://dmd-studios-api.onrender.com/swagger/index.html
+- GitHub: https://github.com/LukaMacharadze/DMD-Studios-2
 
 ბიზნესლოგიკის დეტალური რეალიზაცია ხელმისაწვდომია
 პროექტის საწყის კოდში.

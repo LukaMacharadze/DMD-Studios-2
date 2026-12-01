@@ -6,6 +6,15 @@
 
 ---
 
+## საჯარო ბმულები
+
+| რესურსი | ბმული |
+|---|---|
+| ვებგვერდი | [DMD Studios](https://dmd-studios.onrender.com) |
+| Backend API | [Products API](https://dmd-studios-api.onrender.com/api/products) |
+| Swagger UI | [API Documentation](https://dmd-studios-api.onrender.com/swagger/index.html) |
+| GitHub | [Source Code](https://github.com/LukaMacharadze/DMD-Studios-2) |
+
 ## 1. პროექტის შესახებ
 
 DMD Studios წარმოადგენს ავეჯის ონლაინ მაღაზიას, რომელიც
@@ -278,8 +287,12 @@ pgAdmin 4 რეკომენდებულია მონაცემთა
 
 ### 8.2. პროექტის ჩამოტვირთვა
 
-ჩამოტვირთეთ პროექტის GitHub რეპოზიტორია ან
-გამოიყენეთ Git Clone.
+ჩამოტვირთეთ პროექტის GitHub რეპოზიტორია ან გამოიყენეთ Git Clone:
+
+```powershell
+git clone https://github.com/LukaMacharadze/DMD-Studios-2.git
+cd DMD-Studios-2
+```
 
 შემდეგ გახსენით პროექტის ძირითადი საქაღალდე.
 
@@ -329,7 +342,13 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Po
 JWT Secret Key:
 
 ```powershell
-dotnet user-secrets set "Jwt:SecretKey" "YOUR_SECURE_RANDOM_SECRET_KEY" --project DmdStudios.Api
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$jwtKey = [Convert]::ToBase64String($bytes)
+$rng.Dispose()
+dotnet user-secrets set "Jwt:SecretKey" "$jwtKey" --project DmdStudios.Api
+Remove-Variable jwtKey, bytes
 ```
 
 ადმინისტრატორის ელფოსტა:
@@ -348,7 +367,7 @@ dotnet user-secrets set "Admin:Password" "YOUR_STRONG_ADMIN_PASSWORD" --project 
 რეალური ლოკალური კონფიგურაციით.
 
 JWT გასაღები უნდა იყოს კრიპტოგრაფიულად შემთხვევითი
-და გამოყენებული ალგორითმისთვის საკმარისი სიგრძის.
+და Base64 ფორმატში კოდირებული, დეკოდირების შემდეგ მინიმუმ 32 ბაიტის სიგრძით.
 
 ადმინისტრატორის პაროლი უნდა აკმაყოფილებდეს
 ASP.NET Core Identity-ის პაროლის მოთხოვნებს.
@@ -463,7 +482,7 @@ API-ის სრული დოკუმენტაცია:
 [API Documentation](docs/API.md)
 
 ინტერაქტიული API დოკუმენტაცია ხელმისაწვდომია
-Swagger UI-ის საშუალებით.
+Swagger UI-ის საშუალებით: [Production Swagger](https://dmd-studios-api.onrender.com/swagger/index.html).
 
 ## 10. უსაფრთხოება
 
@@ -539,13 +558,10 @@ dotnet build --configuration Release
 frontend საქაღალდიდან:
 
 ```powershell
-npm run build
+npm run build -- --configuration production
 ```
 
-Production გარემოსთვის საჭიროა დამატებითი
-კონფიგურაცია, მათ შორის API მისამართები,
-CORS, მონაცემთა ბაზის კავშირი, საიდუმლო პარამეტრები,
-HTTPS და ფაილების მუდმივი შენახვა.
+Frontend-ის Production კონფიგურაცია იყენებს საჯარო Backend API-ს, ხოლო Development კონფიგურაცია — ლოკალურ API-ს. Production განთავსების დეტალები მოცემულია მე-14 განყოფილებაში.
 
 ## 13. პროექტის დოკუმენტაცია
 
@@ -567,14 +583,55 @@ HTTPS და ფაილების მუდმივი შენახვ�
 
 ## 14. Deployment
 
-პროექტის საჯარო გარემოში განთავსების შემდეგ
-ამ განყოფილებაში დაემატება:
+პროექტი განთავსებულია საჯარო ღრუბლოვან გარემოში.
 
-- ვებგვერდის საჯარო მისამართი;
-- Backend API-ის საჯარო მისამართი;
-- Swagger UI-ის საჯარო მისამართი;
-- GitHub რეპოზიტორიის მისამართი;
-- Production გარემოს აღწერა.
+| კომპონენტი | პლატფორმა | კონფიგურაცია |
+|---|---|---|
+| Frontend | Render Static Site | Angular Production Build |
+| Backend | Render Web Service | Docker / ASP.NET Core .NET 10 |
+| Database | Neon | PostgreSQL |
+| Source Code | GitHub | main branch |
+
+### 14.1. Frontend
+
+- Root Directory: `frontend`
+- Build Command: `npm ci && npm run build -- --configuration production`
+- Publish Directory: `dist/dmd-studios/browser`
+- Node.js: `22.16.0`
+- SPA Rewrite: `/*` → `/index.html`
+- საჯარო მისამართი: https://dmd-studios.onrender.com
+
+### 14.2. Backend
+
+Backend განთავსებულია Docker კონტეინერში Render-ის Web Service-ის გამოყენებით.
+
+- API: https://dmd-studios-api.onrender.com/api
+- Swagger: https://dmd-studios-api.onrender.com/swagger/index.html
+- გარემო: Production
+- HTTPS უზრუნველყოფილია ჰოსტინგის პლატფორმის მიერ.
+
+კონფიდენციალური პარამეტრები ინახება Render-ის Environment Variables-ში. ძირითადი კონფიგურაციის გასაღებებია:
+
+- `ConnectionStrings__DefaultConnection`
+- `Jwt__SecretKey`
+- `Frontend__Url` — Frontend-ის საჯარო მისამართისთვის, თუ გამოიყენება კონფიგურაციით განსაზღვრული CORS.
+
+რეალური საიდუმლო მნიშვნელობები დოკუმენტაციაში არ ქვეყნდება.
+
+### 14.3. მონაცემთა ბაზა
+
+Production გარემოში გამოიყენება Neon-ის ღრუბლოვანი PostgreSQL მონაცემთა ბაზა. Backend უკავშირდება მას გარემოს ცვლადით განსაზღვრული კავშირის სტრიქონის საშუალებით. მონაცემთა ბაზის სტრუქტურა ეფუძნება EF Core მიგრაციებს. საწყისი მონაცემები ინიციალიზებულია.
+
+### 14.4. Production შემოწმება
+
+საჯარო გარემოში ხელით შემოწმდა:
+
+- პროდუქციის კატალოგის ჩატვირთვა;
+- ადმინისტრატორის ავტორიზაცია და Dashboard;
+- მომხმარებლის მიერ შეკვეთის გაფორმება;
+- შეკვეთის დადასტურება და შეკვეთების ისტორიაში გამოჩენა.
+
+ეს შემოწმება წარმოადგენს ძირითადი ფუნქციონალის შემოწმებას და არა ყველა ფუნქციის სრულ განმეორებით ტესტირებას.
 
 ## 15. პროექტის შეზღუდვები
 
@@ -586,6 +643,12 @@ DMD Studios წარმოადგენს სადიპლომო პრ
 
 პროექტი არ ინახავს მომხმარებლის საბანკო ბარათის
 კონფიდენციალურ მონაცემებს.
+
+Render-ის უფასო Backend სერვისი უმოქმედობის შემდეგ შეიძლება დროებით შეჩერდეს. პირველი მოთხოვნის შესრულებას შესაძლოა 50 წამი ან მეტი დასჭირდეს.
+
+Render-ის უფასო Web Service-ის ლოკალური ფაილური სისტემა არ უზრუნველყოფს ატვირთული სურათების მუდმივ შენახვას სერვისის გადატვირთვის ან ხელახალი განთავსების შემთხვევაში. მუდმივი შენახვისთვის საჭიროა შესაბამისი გარე საცავი ან მუდმივი დისკი.
+
+პროექტი განკუთვნილია დემონსტრირებისთვის და არა რეალური კომერციული შეკვეთების მისაღებად.
 
 სისტემის არქიტექტურა იძლევა მომავალში დამატებითი
 ფუნქციონალისა და გარე სერვისების ინტეგრაციის

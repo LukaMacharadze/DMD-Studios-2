@@ -279,7 +279,7 @@ ASP.NET Core Identity დამატებით იყენებს მო�
 
 კატეგორიების სურათების, ბრენდების ლოგოებისა და მარკეტინგული ბანერებისთვის მონაცემთა მოდელები ითვალისწინებს შესაბამის URL ველებს.
 
-საჯარო გარემოში განთავსებისას გათვალისწინებული უნდა იყოს ფაილების მუდმივი შენახვის შესაძლებლობა.
+Production გარემოში ფაილების მუდმივი შენახვა არ არის გარანტირებული Render-ის უფასო ჰოსტინგის შეზღუდვების გამო.
 
 ### 5.5 კომუნიკაცია სისტემის ნაწილებს შორის
 
@@ -293,7 +293,7 @@ ASP.NET Core Identity დამატებით იყენებს მო�
 
 ლოკალურ გარემოში კომუნიკაცია ხორციელდება განვითარების სერვერების საშუალებით.
 
-საჯარო გარემოში გათვალისწინებულია HTTPS-ის გამოყენება.
+საჯარო გარემოში გამოიყენება HTTPS პროტოკოლი.
 
 ## 6. Backend-ის შიდა არქიტექტურა
 
@@ -734,7 +734,7 @@ Backend-ის ვალიდაცია უზრუნველყოფს:
 
 ლოკალური განვითარების გარემოში კონფიდენციალური კონფიგურაციისთვის გამოიყენება .NET User Secrets.
 
-Production გარემოში გათვალისწინებულია Environment Variables-ის გამოყენება.
+Production გარემოში გამოიყენება Render Environment Variables.
 
 ### 11.6 CORS
 
@@ -855,9 +855,10 @@ Production Build წარმატებით დასრულდა.
 
 ავტომატური და ხელით ტესტირების შედეგები ადასტურებს შემოწმებული სცენარების წარმატებულ შესრულებას, თუმცა არ წარმოადგენს ყველა შესაძლო სცენარის სრულ დაფარვას.
 
+
 ## 15. სისტემის კონფიგურაცია და გარემოები
 
-პროექტისთვის გათვალისწინებულია ორი ძირითადი გარემო:
+პროექტში გამოყენებულია ორი ძირითადი გარემო:
 
 - Development;
 - Production.
@@ -879,26 +880,186 @@ Production Build წარმატებით დასრულდა.
 |---|---|
 | Angular Frontend | http://localhost:4200 |
 | Backend API | http://localhost:5229 |
+| Swagger UI | http://localhost:5229/swagger/index.html |
 | PostgreSQL | localhost |
 
 Frontend და Backend შესაძლებელია დამოუკიდებლად გაეშვას განვითარების გარემოში.
 
 ### 15.2 Production Environment
 
-საჯარო გარემოში განთავსებისთვის გათვალისწინებულია:
+DMD Studios წარმატებით განთავსებულია საჯარო ღრუბლოვან გარემოში.
 
-- Angular-ის Production Build;
-- ASP.NET Core API-ის სერვერული განთავსება;
-- PostgreSQL მონაცემთა ბაზა;
-- HTTPS კომუნიკაცია;
-- Environment Variables;
+Production ინფრასტრუქტურა მოიცავს:
+
+- Render Static Site — Angular Frontend;
+- Render Web Service — ASP.NET Core Backend;
+- Docker — Backend-ის კონტეინერიზაცია;
+- Neon PostgreSQL — ღრუბლოვანი მონაცემთა ბაზა;
+- GitHub — საწყისი კოდის საცავი;
+- HTTPS — უსაფრთხო კომუნიკაცია;
+- Environment Variables — კონფიდენციალური კონფიგურაცია;
 - Production CORS კონფიგურაცია;
-- პროდუქტის ფოტოების მუდმივი საცავი;
-- საჯარო API დოკუმენტაცია.
+- Swagger / OpenAPI — საჯარო API დოკუმენტაცია.
 
-საჯარო განთავსების საბოლოო ტექნოლოგიები და მისამართები განისაზღვრება Deployment ეტაპზე.
+### 15.3 Production მისამართები
 
-Production გარემოს კონფიგურაცია არ უნდა შეიცავდეს საჯაროდ ხელმისაწვდომ კონფიდენციალურ მონაცემებს.
+| კომპონენტი | მისამართი |
+|---|---|
+| Frontend | https://dmd-studios.onrender.com |
+| Backend | https://dmd-studios-api.onrender.com |
+| API Base URL | https://dmd-studios-api.onrender.com/api |
+| Swagger UI | https://dmd-studios-api.onrender.com/swagger/index.html |
+| OpenAPI JSON | https://dmd-studios-api.onrender.com/swagger/v1/swagger.json |
+| GitHub | https://github.com/LukaMacharadze/DMD-Studios-2 |
+
+### 15.4 Production არქიტექტურა
+
+    User / Web Browser
+            |
+            | HTTPS
+            v
+    Render Static Site
+    Angular Frontend
+            |
+            | HTTPS / REST / JSON / JWT
+            v
+    Render Web Service
+    ASP.NET Core Web API / Docker
+            |
+            | EF Core / Npgsql
+            v
+    Neon PostgreSQL Database
+
+Backend დამატებით იყენებს ლოკალურ ფაილურ სისტემას
+პროდუქტის ფოტოების შესანახად.
+
+GitHub რეპოზიტორია დაკავშირებულია Render-ის
+განთავსების ინფრასტრუქტურასთან.
+
+### 15.5 Frontend Deployment
+
+Frontend განთავსებულია Render Static Site-ის გამოყენებით.
+
+| პარამეტრი | მნიშვნელობა |
+|---|---|
+| Root Directory | frontend |
+| Node.js | 22.16.0 |
+| Build Command | npm ci && npm run build -- --configuration production |
+| Publish Directory | dist/dmd-studios/browser |
+| Branch | main |
+
+Angular-ის Production კონფიგურაციაში განსაზღვრულია
+Backend API-ის საჯარო მისამართი.
+
+SPA მარშრუტების მხარდაჭერისთვის გამოყენებულია Rewrite Rule:
+
+    /* -> /index.html
+
+### 15.6 Backend Deployment
+
+Backend განთავსებულია Render Web Service-ზე
+Docker კონტეინერის გამოყენებით.
+
+| პარამეტრი | მნიშვნელობა |
+|---|---|
+| Runtime | Docker |
+| Framework | .NET 10 |
+| Root Directory | backend |
+| Region | Frankfurt |
+| Environment | Production |
+| Instance Type | Free |
+| Branch | main |
+| Health Check Path | /swagger/v1/swagger.json |
+
+Backend-ის კონფიდენციალური კონფიგურაციისთვის
+გამოიყენება Render Environment Variables.
+
+ძირითადი კონფიგურაციის გასაღებებია:
+
+- ConnectionStrings__DefaultConnection;
+- Jwt__SecretKey;
+- Frontend__Url.
+
+რეალური კონფიდენციალური მნიშვნელობები არ ინახება
+საჯარო რეპოზიტორიასა და პროექტის დოკუმენტაციაში.
+
+### 15.7 Database Deployment
+
+Production მონაცემთა ბაზა განთავსებულია Neon-ის
+ღრუბლოვან PostgreSQL პლატფორმაზე.
+
+Backend მონაცემთა ბაზასთან ურთიერთობს
+Entity Framework Core-ისა და Npgsql-ის საშუალებით.
+
+მონაცემთა ბაზის სტრუქტურა შექმნილია არსებული
+EF Core მიგრაციების გამოყენებით.
+
+Production მონაცემთა ბაზაში ინიციალიზებულია:
+
+- მომხმარებლის როლები;
+- ადმინისტრატორის ანგარიში;
+- კატეგორიები;
+- ბრენდები;
+- მასალები;
+- ფერები;
+- მიწოდების მეთოდები;
+- პროდუქტები;
+- საწყობის შესაბამისი ჩანაწერები.
+
+### 15.8 Production უსაფრთხოება
+
+Production გარემოში გამოყენებულია:
+
+- HTTPS კომუნიკაცია;
+- JWT Authentication;
+- Role-Based Authorization;
+- CORS კონფიგურაცია;
+- Environment Variables;
+- მონაცემთა ბაზის კავშირის კონფიდენციალური კონფიგურაცია;
+- Backend-ის დონეზე მონაცემთა ვალიდაცია;
+- დაცულ API რესურსებზე წვდომის კონტროლი.
+
+### 15.9 Production გარემოს შეზღუდვები
+
+პროექტი განთავსებულია უფასო ღრუბლოვან ინფრასტრუქტურაზე.
+
+Render-ის უფასო Backend სერვისი უმოქმედობის პერიოდის
+შემდეგ შეიძლება დროებით შეჩერდეს.
+
+პირველი მოთხოვნის შესრულებას შესაძლოა 50 წამი
+ან მეტი დასჭირდეს.
+
+Backend-ის ლოკალური ფაილური სისტემა არ უზრუნველყოფს
+ატვირთული ფოტოების მუდმივ შენახვას სერვისის
+გადატვირთვის ან ხელახალი განთავსების შემთხვევაში.
+
+პროდუქტის ფოტოების მუდმივი შენახვისთვის მომავალში
+შესაძლებელია დამოუკიდებელი Cloud Storage-ის ინტეგრაცია.
+
+რეალური საბანკო გადახდის სისტემა არ არის ინტეგრირებული.
+
+პროექტი განკუთვნილია სადიპლომო დემონსტრირებისთვის.
+
+### 15.10 Production გარემოს შემოწმება
+
+საჯარო გარემოში წარმატებით შემოწმდა:
+
+- Frontend-ის ხელმისაწვდომობა;
+- Backend API-ის ხელმისაწვდომობა;
+- Swagger UI-ის ხელმისაწვდომობა;
+- PostgreSQL მონაცემთა ბაზასთან კავშირი;
+- პროდუქციის კატალოგის ჩატვირთვა;
+- მომხმარებლის ავტორიზაცია;
+- ადმინისტრატორის ავტორიზაცია;
+- ადმინისტრირების Dashboard;
+- შეკვეთის გაფორმება;
+- მიწოდების საფასურის გამოთვლა;
+- შეკვეთის დადასტურება;
+- შეკვეთების ისტორიის ჩვენება.
+
+აღნიშნული შემოწმება წარმოადგენს Production გარემოს
+ძირითადი ფუნქციონალის Smoke Testing-ს და არა ყველა
+შესაძლო სცენარის სრულ განმეორებით ტესტირებას.
 
 ## 16. C4 მოდელის მოცულობა
 
@@ -956,6 +1117,21 @@ Backend-ისა და Frontend-ის შიდა სტრუქტურ�
 - შექმნის თარიღი: 28.11.2026
 - განახლების თარიღი: 01.12.2026
 - დოკუმენტის ენა: ქართული
-- სტატუსი: ძირითადი ფუნქციონალის რეალიზაციის შემდეგ განახლებული დოკუმენტი
+- ძირითადი Entity მოდელები: 22
+- ავტომატური ტესტები: 277/277
+- Frontend Hosting: Render Static Site
+- Backend Hosting: Render Web Service
+- Database Hosting: Neon PostgreSQL
+- სტატუსი: განახლებულია Production გარემოს მიხედვით.
 
-დოკუმენტი აღწერს DMD Studios-ის სისტემის არქიტექტურას, ტექნოლოგიურ სტეკს, Backend-ისა და Frontend-ის სტრუქტურას, უსაფრთხოების მექანიზმებს, ტესტირების შედეგებსა და საჯარო განთავსებისთვის გათვალისწინებულ არქიტექტურულ მიდგომებს.
+დოკუმენტი აღწერს DMD Studios-ის სისტემის არქიტექტურას,
+ტექნოლოგიურ სტეკს, Backend-ისა და Frontend-ის სტრუქტურას,
+უსაფრთხოების მექანიზმებს, ტესტირების შედეგებსა და
+რეალიზებულ ღრუბლოვან ინფრასტრუქტურას.
+
+საჯარო რესურსები:
+
+- Frontend: https://dmd-studios.onrender.com
+- Backend: https://dmd-studios-api.onrender.com
+- Swagger: https://dmd-studios-api.onrender.com/swagger/index.html
+- GitHub: https://github.com/LukaMacharadze/DMD-Studios-2

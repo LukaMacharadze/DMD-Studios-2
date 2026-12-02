@@ -127,6 +127,8 @@ export const routes: Routes = [
       .then(m => m.Reviews)
 },
 
+
+
     ]
   },
 
@@ -158,6 +160,21 @@ export const routes: Routes = [
           import('./features/catalog/catalog/catalog')
             .then(m => m.Catalog)
       },
+
+      {
+  path: 'about',
+  title: 'About us | DMD Studios',
+  loadComponent: () =>
+    import('./features/about/about/about')
+      .then(m => m.About)
+},
+{
+  path: 'contact',
+  title: 'Contact | DMD Studios',
+  loadComponent: () =>
+    import('./features/contact/contact/contact')
+      .then(m => m.Contact)
+},
 
       {
         path: 'products/:slug',

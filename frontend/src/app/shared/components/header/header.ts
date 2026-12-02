@@ -141,33 +141,23 @@ export class Header {
   // ========================================
 
   readonly navigation = [
-
-    {
-      label: 'Home',
-      path: '/'
-    },
-
-    {
-      label: 'Shop',
-      path: '/catalog'
-    },
-
-    {
-      label: 'Collections',
-      path: '/collections'
-    },
-
-    {
-      label: 'About us',
-      path: '/about'
-    },
-
-    {
-      label: 'Contact',
-      path: '/contact'
-    }
-
-  ];
+  {
+    label: 'Home',
+    path: '/'
+  },
+  {
+    label: 'Shop',
+    path: '/catalog'
+  },
+  {
+    label: 'About us',
+    path: '/about'
+  },
+  {
+    label: 'Contact',
+    path: '/contact'
+  }
+];
 
   // ========================================
   // Account Menu

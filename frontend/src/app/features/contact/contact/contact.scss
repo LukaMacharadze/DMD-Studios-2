@@ -1,0 +1,250 @@
+:host {
+  display: block;
+}
+
+.contact-page {
+  background: #f8f7f4;
+  color: #242421;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: #a58a60;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.contact-hero {
+  padding: 110px 24px;
+  text-align: center;
+  background: #eeebe5;
+  border-bottom: 1px solid #ded8ce;
+
+  h1 {
+    margin: 24px 0;
+    font-family: Georgia, serif;
+    font-size: clamp(44px, 7vw, 90px);
+    font-weight: 400;
+    line-height: 1.1;
+
+    em {
+      color: #a58a60;
+      font-weight: 400;
+    }
+  }
+
+  p {
+    max-width: 540px;
+    margin: 0 auto;
+    color: #77736d;
+    font-size: 16px;
+    line-height: 1.8;
+  }
+}
+
+.contact-content {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 90px 40px;
+}
+
+.contact-intro {
+  max-width: 650px;
+  margin-bottom: 48px;
+
+  h2 {
+    margin: 20px 0;
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  p {
+    color: #77736d;
+    font-size: 15px;
+    line-height: 1.9;
+  }
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.contact-card {
+  padding: 32px 24px;
+  background: #fff;
+  border: 1px solid #ded8ce;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: #a58a60;
+  }
+
+  lucide-icon {
+    color: #a58a60;
+  }
+
+  h3 {
+    margin: 24px 0 14px;
+    font-family: Georgia, serif;
+    font-size: 26px;
+    font-weight: 400;
+  }
+
+  p {
+    margin-bottom: 20px;
+    color: #77736d;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+}
+
+.contact-value {
+  color: #242421;
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.demo-notice {
+  margin-top: 24px;
+  color: #77736d;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.faq-section {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 40px 100px;
+
+  h2 {
+    margin: 20px 0 40px;
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 4vw, 44px);
+    font-weight: 400;
+  }
+}
+
+.faq-list {
+  border-top: 1px solid #ded8ce;
+
+  details {
+    border-bottom: 1px solid #ded8ce;
+
+    &[open] {
+      summary::after {
+        content: '−';
+      }
+    }
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px 0;
+    cursor: pointer;
+    list-style: none;
+    font-size: 16px;
+    font-weight: 500;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '+';
+      color: #a58a60;
+      font-size: 24px;
+      font-weight: 400;
+    }
+
+    &:hover {
+      color: #a58a60;
+    }
+  }
+
+  p {
+    max-width: 750px;
+    margin: 0 0 24px;
+    color: #77736d;
+    font-size: 14px;
+    line-height: 1.9;
+  }
+}
+
+.contact-cta {
+  padding: 80px 24px;
+  background: #242421;
+  color: #fff;
+  text-align: center;
+
+  h2 {
+    margin: 20px 0;
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 400;
+  }
+
+  p {
+    color: #bcb8b0;
+    line-height: 1.8;
+  }
+}
+
+.shop-button {
+  display: inline-block;
+  margin-top: 28px;
+  padding: 16px 30px;
+  background: #a58a60;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 1px;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #8e754f;
+  }
+}
+
+@media (max-width: 1100px) {
+  .contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .contact-hero {
+    padding: 80px 24px;
+  }
+
+  .contact-content {
+    padding: 60px 24px;
+  }
+
+  .faq-section {
+    padding: 0 24px 60px;
+  }
+}
+
+@media (max-width: 540px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-card {
+    padding: 28px;
+  }
+
+  .faq-list summary {
+    font-size: 14px;
+  }
+}

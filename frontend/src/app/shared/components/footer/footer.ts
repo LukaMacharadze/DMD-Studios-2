@@ -17,6 +17,7 @@ import {
   styleUrl: './footer.scss'
 })
 export class Footer {
+
   readonly ArrowIcon = ArrowUpRight;
   readonly LocationIcon = MapPin;
 
@@ -24,14 +25,14 @@ export class Footer {
 
   readonly exploreLinks = [
     { label: 'Shop all', path: '/catalog' },
-    { label: 'Collections', path: '/collections' },
     { label: 'About us', path: '/about' }
   ];
 
   readonly customerLinks = [
     { label: 'My account', path: '/account' },
-    { label: 'My orders', path: '/orders' },
+    { label: 'My orders', path: '/account/orders' },
     { label: 'Wishlist', path: '/wishlist' },
     { label: 'Contact', path: '/contact' }
   ];
+
 }
